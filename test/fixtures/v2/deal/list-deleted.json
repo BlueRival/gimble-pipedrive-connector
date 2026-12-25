@@ -10,8 +10,9 @@
     "query": {
       "status": "deleted",
       "limit": "500",
-      "sort_by": "id",
-      "sort_direction": "asc"
+      "sort_by": "update_time",
+      "sort_direction": "asc",
+      "updated_since": "2026-02-01T00:00:00Z"
     }
   },
   "responses": [

@@ -18,9 +18,11 @@ import { z } from 'zod';
 import { classify } from './classify.js';
 import { readOnly, readWrite } from './features.js';
 import { dealOf, dealSent, newDealSent } from './map/deal.js';
+import { entry } from './map/record.js';
 import { closedStageOf } from './map/stage.js';
+import { v2Instant } from './map/time.js';
 import { bothLists, type PageOf } from './archive.js';
-import { nextOf, recordHandlers, request } from './records.js';
+import { listQuery, nextOf, recordHandlers, request } from './records.js';
 import { DealSearch, VendorDeal } from './vendor/deal.js';
 import { NextCursor } from './vendor/value.js';
 
@@ -46,27 +48,29 @@ function list(ctx: CallContext, query: ListQuery): Promise<Outcome<Page<Deal>>> 
 }
 
 const DeletedPage = z.looseObject({
-  data: z.array(z.looseObject({ id: z.number().int() })).nullable(),
+  data: z.array(z.looseObject({ id: z.number().int(), update_time: z.string().nullish() })).nullable(),
   additional_data: NextCursor,
 });
 
-/** The deleted deals of the last 30 days, the archived ones last. */
+/**
+ * The deals deleted since a time, up to 30 days back, the archived ones last. A delete sets the update time (seen in an
+ * account on 2026-12-24).
+ */
 function listDeleted(ctx: CallContext, query: DeletedQuery): Promise<Outcome<Page<DeletedRecord>>> {
   const read: PageOf<DeletedRecord> = async (inArchived, cursor) => {
     const sent = {
       ...request(ctx, 'deal.list_deleted', inArchived ? 'deals/archived' : 'deals'),
       query: {
+        ...listQuery({ modifiedSince: query.since, pageSize: 500, ...entry('cursor', cursor) }),
         status: 'deleted',
-        limit: '500',
-        sort_by: 'id',
-        sort_direction: 'asc',
-        ...(cursor === undefined ? {} : { cursor }),
       },
     };
     const got = await ctx.http.json(sent, DeletedPage, classify);
     if (!got.ok) return got;
     const { data, additional_data: more } = got.value.value;
-    const items = (data ?? []).map(({ id }) => DeletedRecord.parse({ id: RemoteId.parse(String(id)) }));
+    const items = (data ?? []).map(({ id, update_time: time }) =>
+      DeletedRecord.parse({ id: RemoteId.parse(String(id)), ...entry('deletedAt', v2Instant(time)) }),
+    );
     return { ok: true, value: { items, ...nextOf(more?.next_cursor) } };
   };
   return bothLists(read, query.cursor, true);

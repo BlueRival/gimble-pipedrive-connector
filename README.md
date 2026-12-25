@@ -175,7 +175,7 @@ plan's limits in `limitsOverride` to use them.
   `lost:<pipeline id>`: moving a deal to one of them closes it as won or lost and keeps its real stage, and moving it
   to a real stage opens it again. While a deal is open its close date is the expected one; once closed it is the day it closed. With
   `includeArchived`, the archived deals follow the others in the same list. Deleted deals are listed for 30 days after
-  the delete; each one is listed by id, without the time of the delete.
+  the delete, each with the time of the delete, and the list can start at a time.
 - Pipelines: list and get, read only, with their stages in order, a stage's probability when the pipeline uses deal
   probability, and the won and lost stages described above. The default pipeline is the first one in Pipedrive's
   order. An account with more than 500 pipelines or more than 500 stages gets `unsupported`. Pipedrive
@@ -214,7 +214,6 @@ These are taken from the documentation and wait for the live tests:
 - The shape in which each type of custom field value is returned.
 - The currency of annual revenue, which is why it is not read.
 - The field codes of the standard organization and person fields in the field lists.
-- Whether deleting a deal changes its update time, which would let a list of deleted deals start at a time.
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync. An account
   without it refuses them.
 - That activity due times are in UTC, which the documentation states for version 1 only.
