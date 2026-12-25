@@ -45,13 +45,27 @@ export const contactUnified: UnifiedFields = {
   update_time: 'updatedAt',
 };
 
-/** The labels the docs name, read as unified kinds. Any other label reads as `other`. */
-const emailKinds: Readonly<Record<string, EmailAddress['kind']>> = { work: 'work', home: 'personal' };
-const phoneKinds: Readonly<Record<string, PhoneNumber['kind']>> = { work: 'work', home: 'home' };
+/**
+ * The kinds by label. Any other label reads as `other`, and a kind is written with the first label it has. The docs
+ * name only `work` and `home`; an account kept every label as it was sent (2026-12-24).
+ */
+const emailKinds: ReadonlyMap<string, EmailAddress['kind']> = new Map([
+  ['work', 'work'],
+  ['home', 'personal'],
+  ['personal', 'personal'],
+  ['other', 'other'],
+]);
+const phoneKinds: ReadonlyMap<string, PhoneNumber['kind']> = new Map([
+  ['work', 'work'],
+  ['home', 'home'],
+  ['mobile', 'mobile'],
+  ['fax', 'fax'],
+  ['other', 'other'],
+]);
 
-/** The label of a kind: the one the docs name for it, or none. */
-const labelOf = (kinds: Readonly<Record<string, string>>, kind: string) =>
-  entry('label', Object.entries(kinds).find(([, given]) => given === kind)?.[0]);
+/** The label a kind is written with. */
+const labelOf = (kinds: ReadonlyMap<string, string>, kind: string) =>
+  entry('label', [...kinds].find(([, given]) => given === kind)?.[0]);
 
 /** The filled points, with only the first one marked primary kept primary. */
 function pointsOf(points: readonly ContactPoint[] | null | undefined) {
@@ -64,10 +78,18 @@ function pointsOf(points: readonly ContactPoint[] | null | undefined) {
 }
 
 const emailsOf = (points: Person['emails']): readonly EmailAddress[] =>
-  pointsOf(points).map(({ text, primary, label }) => ({ address: text, kind: emailKinds[label] ?? 'other', primary }));
+  pointsOf(points).map(({ text, primary, label }) => ({
+    address: text,
+    kind: emailKinds.get(label) ?? 'other',
+    primary,
+  }));
 
 const phonesOf = (points: Person['phones']): readonly PhoneNumber[] =>
-  pointsOf(points).map(({ text, primary, label }) => ({ number: text, kind: phoneKinds[label] ?? 'other', primary }));
+  pointsOf(points).map(({ text, primary, label }) => ({
+    number: text,
+    kind: phoneKinds.get(label) ?? 'other',
+    primary,
+  }));
 
 const nameOf = ({ name, first_name: first, last_name: last }: Person) =>
   filled(name) ?? [filled(first), filled(last)].filter((part) => part !== undefined).join(' ');

@@ -78,6 +78,35 @@ describe('contactOf', () => {
     ]);
   });
 
+  it('writes every kind with a label that reads back as the same kind', () => {
+    const emails = (['work', 'personal', 'other'] as const).map((kind) => ({
+      address: 'a@b.co',
+      kind,
+      primary: false,
+    }));
+    const phones = (['work', 'home', 'mobile', 'fax', 'other'] as const).map((kind) => ({
+      number: '5',
+      kind,
+      primary: false,
+    }));
+    const body = sent({ emails, phones });
+    expect(body).toMatchObject({
+      ok: true,
+      value: {
+        emails: [{ label: 'work' }, { label: 'home' }, { label: 'other' }],
+        phones: ['work', 'home', 'mobile', 'fax', 'other'].map((label) => ({ label })),
+      },
+    });
+    const back = read(body.ok ? body.value : {});
+    expect([back.emails, back.phones]).toEqual([emails, phones]);
+  });
+
+  it('reads a label that is no kind as other, whatever its name', () => {
+    const points = ['constructor', 'custom'].map((label) => ({ value: '12345', primary: false, label }));
+    const contact = read({ emails: points, phones: points });
+    expect([...contact.emails, ...contact.phones].map(({ kind }) => kind)).toEqual(Array(4).fill('other'));
+  });
+
   it('reads the work and home labels, and any other label as other', () => {
     const contact = read({
       emails: [...sample.emails, { value: 'email3@email.com', primary: false, label: 'custom' }],
@@ -125,7 +154,7 @@ describe('contactOf', () => {
 });
 
 describe('personSent', () => {
-  it('sends emails and phones with the labels the docs name, and none for other kinds', () => {
+  it('sends emails and phones with their labels', () => {
     const body = sent({
       emails: [
         { address: 'a@example.com', kind: 'work', primary: true },
@@ -138,9 +167,9 @@ describe('personSent', () => {
       value: {
         emails: [
           { value: 'a@example.com', primary: true, label: 'work' },
-          { value: 'b@example.com', primary: false },
+          { value: 'b@example.com', primary: false, label: 'other' },
         ],
-        phones: [{ value: '555', primary: true }],
+        phones: [{ value: '555', primary: true, label: 'mobile' }],
       },
     });
   });

@@ -157,8 +157,8 @@ plan's limits in `limitsOverride` to use them.
 - Contacts (Pipedrive persons): list, get, create, update, delete, and search by exact email, phone or name. First and
   last name, owner, company, emails and phones can be read and written. Title, birthday and postal address are read
   only: Pipedrive takes them only from accounts with contact sync turned on. The full name is read only; a new contact
-  needs a first or last name. Email labels `work` and `home` read as `work` and `personal`, phone labels `work` and
-  `home` as `work` and `home`, and every other label as `other`; other kinds are written without a label. Only the
+  needs a first or last name. The kinds of emails and phones are kept as
+  Pipedrive labels: a personal email has the label `home`, and a label that is no kind reads as `other`. Only the
   first email and the first phone marked primary are read as primary.
 - Leads: list, get, create, update, delete, convert, and search by exact name (the lead's title). A Pipedrive lead holds
   a title, an owner and links to one contact and one company, so a lead's names, emails, phones and title come from its
@@ -214,7 +214,6 @@ These are taken from the documentation and wait for the live tests:
 - The shape in which each type of custom field value is returned.
 - The currency of annual revenue, which is why it is not read.
 - The field codes of the standard organization and person fields in the field lists.
-- The email and phone labels Pipedrive takes besides `work` and `home`.
 - Whether deleting a deal changes its update time, which would let a list of deleted deals start at a time.
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync. An account
   without it refuses them.
