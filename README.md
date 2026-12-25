@@ -178,15 +178,16 @@ plan's limits in `limitsOverride` to use them.
   the delete; each one is listed by id, without the time of the delete.
 - Pipelines: list and get, read only, with their stages in order, a stage's probability when the pipeline uses deal
   probability, and the won and lost stages described above. The default pipeline is the first one in Pipedrive's
-  order. An account with more than 500 pipelines or more than 500 stages gets `unsupported`. A deleted pipeline and
-  its stages are archived and are listed only with `includeArchived`.
+  order. An account with more than 500 pipelines or more than 500 stages gets `unsupported`. Pipedrive
+  leaves deleted pipelines and stages out of its lists.
 - Tasks, calls and meetings (Pipedrive activities of type `call`, `meeting` and every other type, which reads as a
   task): list, get, create, update and delete. Subject, body (the note), owner, links, the task's due time and done
   state, the call's time and length, and the meeting's start, end, all-day flag, location and attendees can be read
   and written; a task's completion time is read only. An activity links at most one company, one deal and one lead,
   and any number of contacts. Times and lengths are whole minutes. An all-day meeting lasts one day. Lists hold only
   activities of their own kind, so a page may come back with fewer items than asked for.
-- Notes: list, get, create, update and delete. The HTML body and the author can be read and written. A note links at
+- Notes: list, get, create, update and delete. The body, which Pipedrive keeps as HTML, is written as plain text and read
+  as both. The author can be read and written. A note links at
   most one contact, one company, one deal and one lead, set when it is created. A list of changes may miss a note that
   changes while the list is read; read the list again to catch it.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
@@ -215,17 +216,10 @@ These are taken from the documentation and wait for the live tests:
 - The field codes of the standard organization and person fields in the field lists.
 - The email and phone labels Pipedrive takes besides `work` and `home`.
 - Whether deleting a deal changes its update time, which would let a list of deleted deals start at a time.
-- Whether a person's title, birthday and postal address can be written on accounts with contact sync.
-- Whether deleted pipelines and stages are listed, and so read as archived.
-- The field codes of the standard activity fields, and whether an activity note is HTML.
-- The attendee statuses besides `accepted` and `noreply`, and which of them a write takes.
+- Whether a person's title, birthday and postal address can be written on accounts with contact sync. An account
+  without it refuses them.
 - That activity due times are in UTC, which the documentation states for version 1 only.
-- How many notes one page can hold, whether a note's links can be removed, whether a deleted note can be restored,
-  and whether notes can have custom fields.
-- How lead custom field values are returned (taken to be the same as for deals), how many leads one page can hold,
-  whether a deleted lead can be restored, and whether converting a lead changes its update time.
+- How lead custom field values are returned (taken to be the same as for deals).
 - Which scope managing webhooks needs, and what Pipedrive sends when a record is restored or a lead is converted.
-- Whether the deal made from a lead takes the lead's title, owner, contact and company, and how long a conversion
-  takes.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

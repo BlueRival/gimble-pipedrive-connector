@@ -576,7 +576,7 @@
             "clearable": true
           },
           "bodyHtml": {
-            "readable": false,
+            "readable": true,
             "writable": "never",
             "requiredOnCreate": false,
             "clearable": false
@@ -665,7 +665,7 @@
             "clearable": true
           },
           "bodyHtml": {
-            "readable": false,
+            "readable": true,
             "writable": "never",
             "requiredOnCreate": false,
             "clearable": false
@@ -754,7 +754,7 @@
             "clearable": true
           },
           "bodyHtml": {
-            "readable": false,
+            "readable": true,
             "writable": "never",
             "requiredOnCreate": false,
             "clearable": false
@@ -837,15 +837,15 @@
             "clearable": false
           },
           "body": {
-            "readable": false,
-            "writable": "never",
-            "requiredOnCreate": false,
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
             "clearable": false
           },
           "bodyHtml": {
             "readable": true,
-            "writable": "always",
-            "requiredOnCreate": true,
+            "writable": "never",
+            "requiredOnCreate": false,
             "clearable": false
           },
           "ownerId": {

@@ -11,7 +11,7 @@ import {
   type Outcome,
 } from '@gimble/server/connector';
 import { classify, messages } from './classify.js';
-import { readWrite, unreadable } from './features.js';
+import { readOnly, readWrite, unreadable } from './features.js';
 import { noteOf, noteSent } from './map/note.js';
 import { entry } from './map/record.js';
 import { changedSince, numeric } from './records.js';
@@ -68,7 +68,7 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = {
   delete: remove,
 };
 
-/** What notes support: HTML content, one author, and at most one contact, company, deal and lead. */
+/** What notes support: a body kept as HTML, one author, and at most one contact, company, deal and lead. */
 export const noteFeatures: FeatureOf<'note'> = {
   // A note changed while a sync pages moves to the end, so the offset pages after it can skip one.
   modifiedSince: 'best_effort',
@@ -91,8 +91,8 @@ export const noteFeatures: FeatureOf<'note'> = {
   },
   fields: {
     subject: unreadable,
-    body: unreadable,
-    bodyHtml: { ...readWrite, requiredOnCreate: true, clearable: false },
+    body: { ...readWrite, requiredOnCreate: true, clearable: false },
+    bodyHtml: readOnly,
     ownerId: { ...readWrite, clearable: false },
     links: { readable: true, writable: 'create_only', requiredOnCreate: true, clearable: false },
   },

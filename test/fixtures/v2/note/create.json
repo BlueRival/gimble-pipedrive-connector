@@ -2,7 +2,7 @@
   "source": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
   "operation": "create",
   "input": {
-    "bodyHtml": "<p>Asked about the renewal</p>",
+    "body": "Asked about the renewal",
     "ownerId": "77",
     "links": [
       {
@@ -23,7 +23,7 @@
     "method": "POST",
     "url": "https://example-co.pipedrive.com/api/v1/notes",
     "body": {
-      "content": "<p>Asked about the renewal</p>",
+      "content": "Asked about the renewal",
       "user_id": 77,
       "person_id": 601,
       "org_id": 512,

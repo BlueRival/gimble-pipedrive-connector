@@ -10,7 +10,7 @@ import {
   type FieldDefinition,
   type JsonObject,
 } from '@gimble/server';
-import { fail, type Outcome, type TenantSettings } from '@gimble/server/connector';
+import { fail, type Outcome, type TenantSettings, textToHtml } from '@gimble/server/connector';
 import { FieldValue, FieldValues, type PostalAddress } from '../vendor/value.js';
 import type { UnifiedFields } from './fields.js';
 import { idSent, readValue, writeValue } from './values.js';
@@ -25,6 +25,10 @@ export interface View {
 export type Part = Outcome<JsonObject>;
 
 export const entry = <T>(key: string, value: T | undefined) => (value === undefined ? {} : { [key]: value });
+
+/** The field to send for a plain text body, which Pipedrive keeps as HTML. */
+export const bodySent = (key: string, body: string | undefined) =>
+  entry(key, body === undefined ? undefined : textToHtml(body));
 
 export const invalid = (path: string, message: string) =>
   fail('validation_failed', message, { issues: [{ path, message }] });

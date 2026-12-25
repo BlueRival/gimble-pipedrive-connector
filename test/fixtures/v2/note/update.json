@@ -4,7 +4,7 @@
   "input": {
     "id": "901",
     "changes": {
-      "bodyHtml": "<p>Renewal agreed</p>",
+      "body": "Renewal agreed",
       "ownerId": "78"
     },
     "options": {}
@@ -13,7 +13,7 @@
     "method": "PUT",
     "url": "https://example-co.pipedrive.com/api/v1/notes/901",
     "body": {
-      "content": "<p>Renewal agreed</p>",
+      "content": "Renewal agreed",
       "user_id": 78
     }
   },

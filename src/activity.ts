@@ -171,7 +171,7 @@ const sharedFields = {
   // Pipedrive names an activity without a subject after its type.
   subject: { ...readWrite, clearable: false },
   body: readWrite,
-  bodyHtml: unreadable,
+  bodyHtml: readOnly,
   ownerId: { ...readWrite, clearable: false },
   links: { readable: true, writable: 'always', requiredOnCreate: true, clearable: false },
 } as const;

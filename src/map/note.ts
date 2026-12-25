@@ -3,9 +3,9 @@
 // format", user_id "The ID of the note creator"; POST /notes: content required, and one of lead_id, deal_id, person_id
 // and org_id; user_id "Only an admin can change the author"; PUT /notes/{id})
 import { type JsonObject, type Note, type NoteCreate, type NoteUpdate, type RecordRef, RemoteId } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { bodyOf, type Outcome } from '@gimble/server/connector';
 import type { VendorNote } from '../vendor/note.js';
-import { entry, filled, idPart, invalid, joinParts, type Part, remoteIdOf } from './record.js';
+import { bodySent, entry, filled, idPart, invalid, joinParts, type Part, remoteIdOf } from './record.js';
 import { v1Instant } from './time.js';
 
 /** The contact, company, deal and lead of a note. */
@@ -25,7 +25,7 @@ export function noteOf(note: VendorNote): Note {
     ...entry('createdAt', v1Instant(note.add_time)),
     ...entry('updatedAt', v1Instant(note.update_time)),
     customFields: {},
-    ...entry('bodyHtml', filled(note.content)),
+    ...bodyOf(filled(note.content)),
     ...entry('ownerId', remoteIdOf(note.user_id)),
     links: linksOf(note),
   };
@@ -47,7 +47,7 @@ function linksSent(links: readonly RecordRef[] | undefined): readonly Part[] {
 /** The body of a create or an update. Links are written only on create. */
 export function noteSent(changes: NoteCreate | NoteUpdate): Outcome<JsonObject> {
   return joinParts({}, [
-    { ok: true, value: entry('content', changes.bodyHtml) },
+    { ok: true, value: bodySent('content', changes.body) },
     idPart('ownerId', 'user_id', changes.ownerId),
     ...linksSent(changes.links),
   ]);

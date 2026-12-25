@@ -52,7 +52,8 @@ describe('activities: reading', () => {
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-02T00:00:00Z',
       subject: 'Follow up',
-      body: '<p>Call back</p>',
+      body: 'Call back',
+      bodyHtml: '<p>Call back</p>',
       ownerId: '1',
       links: [
         { objectType: 'contact', id: '7' },
@@ -159,14 +160,18 @@ describe('activities: writing', () => {
       { objectType: 'lead', id: RemoteId.parse('a1b2') },
     ] as const;
     const customFields = CustomFieldWrite.parse({ abc: { type: 'text', value: 'x' } });
-    const sent = taskSent({ subject: 'Hi', body: 'Text', ownerId: RemoteId.parse('1'), links, customFields }, view, {
-      clear: [],
-    });
+    const sent = taskSent(
+      { subject: 'Hi', body: 'a < b\nc', ownerId: RemoteId.parse('1'), links, customFields },
+      view,
+      {
+        clear: [],
+      },
+    );
     expect(sent).toEqual({
       ok: true,
       value: {
         subject: 'Hi',
-        note: 'Text',
+        note: 'a &lt; b<br>c',
         owner_id: 1,
         participants: [
           { person_id: 7, primary: true },

@@ -2,14 +2,25 @@
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST, PATCH /activities/{id}: type "the key_string
 // of an active activity type", for example call or meeting; person_id is set through participants, "a primary
 // participant (primary: true) sets person_id"; due_time "in H:MM or HH:MM format (24-hour)"; duration "in H:MM
-// format"; note)
+// format"; note, which an account gave back as HTML on 2026-12-24: "a < b" as "a &lt; b")
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /activities: due_time "The due time of the activity in
 // UTC")
 import { type CustomFieldWrite, Instant, type JsonObject, LocalDate, type RecordRef, RemoteId } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { bodyOf, type Outcome } from '@gimble/server/connector';
 import type { VendorActivity } from '../vendor/activity.js';
 import type { UnifiedFields } from './fields.js';
-import { customSent, entry, filled, idPart, invalid, joinParts, type Part, readCustom, remoteIdOf } from './record.js';
+import {
+  bodySent,
+  customSent,
+  entry,
+  filled,
+  idPart,
+  invalid,
+  joinParts,
+  type Part,
+  readCustom,
+  remoteIdOf,
+} from './record.js';
 import type { View } from './record.js';
 import { v2Instant } from './time.js';
 import { idSent } from './values.js';
@@ -70,7 +81,7 @@ export function baseOf(activity: VendorActivity, view: View) {
     ...entry('updatedAt', v2Instant(activity.update_time)),
     customFields: readCustom(activity, view),
     ...entry('subject', filled(activity.subject)),
-    ...entry('body', filled(activity.note)),
+    ...bodyOf(filled(activity.note)),
     ...entry('ownerId', remoteIdOf(activity.owner_id)),
     links: linksOf(activity),
   };
@@ -163,7 +174,7 @@ interface BaseChanges {
 /** The body of a write of an activity: the shared fields, then the parts of its kind. */
 export function activitySent(base: JsonObject, changes: BaseChanges, parts: readonly Part[]): Outcome<JsonObject> {
   return joinParts(base, [
-    { ok: true, value: { ...entry('subject', changes.subject), ...entry('note', changes.body) } },
+    { ok: true, value: { ...entry('subject', changes.subject), ...bodySent('note', changes.body) } },
     idPart('ownerId', 'owner_id', changes.ownerId),
     ...linksSent(changes.links),
     ...parts,
