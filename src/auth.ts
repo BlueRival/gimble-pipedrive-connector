@@ -50,7 +50,7 @@ function credentialsOf(ctx: AuthContext, token: Token): Credentials {
     kind: 'oauth',
     accessToken: token.access_token,
     accessTokenExpiresAt: expiresAt,
-    attributes: { apiDomain: token.api_domain.replace(/\/+$/, '') },
+    attributes: { apiDomain: new URL(token.api_domain).origin },
     ...(token.refresh_token === undefined ? {} : { refreshToken: token.refresh_token }),
     ...(scopes === undefined ? {} : { scopes }),
   });
