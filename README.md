@@ -191,7 +191,8 @@ plan's limits in `limitsOverride` to use them.
   most one contact, one company, one deal and one lead, set when it is created. A list of changes may miss a note that
   changes while the list is read; read the list again to catch it.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
-  as custom fields but not written. Address, time and range fields are not converted. Fields are read 500 at a time,
+  as custom fields but not written. Address, time and range fields are not converted. An amount without a currency gets the currency of the signed-in
+  user. Fields are read 500 at a time,
   so an object may have any number of them.
 - Settings: the default currency and time zone are those of the user who signed in.
 
@@ -211,13 +212,8 @@ created, updated or deleted, and companies, contacts and deals that are merged.
 
 These are taken from the documentation and wait for the live tests:
 
-- The shape in which each type of custom field value is returned.
-- The currency of annual revenue, which is why it is not read.
-- The field codes of the standard organization and person fields in the field lists.
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync. An account
   without it refuses them.
-- That activity due times are in UTC, which the documentation states for version 1 only.
-- How lead custom field values are returned (taken to be the same as for deals).
 - Which scope managing webhooks needs, and what Pipedrive sends when a record is restored or a lead is converted.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

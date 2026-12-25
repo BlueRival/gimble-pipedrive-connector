@@ -61,8 +61,8 @@ const personBody = ({ firstName, lastName, emails, phones }: LeadUpdate, creatin
   });
 
 /** The parts of a write that are checked before any call: the owner and the custom fields of the lead. */
-const leadPart = ({ ownerId, customFields }: LeadUpdate) =>
-  joinParts({}, [idPart('ownerId', 'owner_id', ownerId), leadCustomSent(customFields)]);
+const leadPart = ({ ownerId, customFields }: LeadUpdate, view: View) =>
+  joinParts({}, [idPart('ownerId', 'owner_id', ownerId), leadCustomSent(customFields, view)]);
 
 const organizationRef = (organization: Organization): RecordRef => ({
   objectType: 'company',
@@ -97,7 +97,7 @@ function newLead(ctx: CallContext, changes: LeadCreate, { person, organization, 
 async function create(ctx: CallContext, changes: LeadCreate): Promise<Outcome<Lead>> {
   const view = await viewOf(ctx, 'lead');
   if (!view.ok) return view;
-  const part = leadPart(changes);
+  const part = leadPart(changes, view.value);
   if (!part.ok) return part;
   const organization = await newOrganization(ctx, changes.companyName, entry('owner_id', part.value['owner_id']));
   if (!organization.ok) return organization;
@@ -160,7 +160,7 @@ async function update(
   if (!current.ok) return current;
   const view = await viewOf(ctx, 'lead');
   if (!view.ok) return view;
-  const part = leadPart(changes);
+  const part = leadPart(changes, view.value);
   if (!part.ok) return part;
   const cleared = options.clear?.includes('companyName') === true;
   const organization = await organizationStep(ctx, current.value, { name: changes.companyName, cleared });

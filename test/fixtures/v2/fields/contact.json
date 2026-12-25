@@ -60,7 +60,7 @@
           },
           {
             "field_name": "Email",
-            "field_code": "email",
+            "field_code": "emails",
             "field_type": "varchar",
             "options": null,
             "subfields": null,
@@ -69,7 +69,7 @@
           },
           {
             "field_name": "Phone",
-            "field_code": "phone",
+            "field_code": "phones",
             "field_type": "phone",
             "options": null,
             "subfields": null,
@@ -187,7 +187,7 @@
     },
     {
       "objectType": "contact",
-      "key": "email",
+      "key": "emails",
       "label": "Email",
       "type": "text",
       "custom": false,
@@ -198,7 +198,7 @@
     },
     {
       "objectType": "contact",
-      "key": "phone",
+      "key": "phones",
       "label": "Phone",
       "type": "phone",
       "custom": false,
