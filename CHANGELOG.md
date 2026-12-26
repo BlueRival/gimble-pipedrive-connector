@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.7 - 2026-12-26
+
+- Added: `revoke` ends a customer's connection in Pipedrive.
+
 ## 0.0.6 - 2026-12-26
 
 - Fixed: the scopes a customer granted are kept one by one.
