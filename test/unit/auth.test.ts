@@ -1,3 +1,4 @@
+import { fail } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { authFor } from '../../src/auth.js';
 import { setupFor } from '../../src/setup.js';
@@ -144,6 +145,13 @@ describe('auth', () => {
         body: { kind: 'form', value: { token: 'refresh-1', token_type_hint: 'refresh_token' } },
       },
     ]);
+  });
+
+  it('passes on a refusal to revoke', async () => {
+    const refused = fail('unavailable', 'Down.');
+    const http = { json: async () => Promise.resolve(refused), text: async () => Promise.resolve(refused) };
+    const old = { kind: 'oauth', accessToken: 'access-1', refreshToken: 'refresh-1', attributes: {} } as const;
+    expect(await oauth().revoke(authContext(http), old)).toEqual(refused);
   });
 
   it('cannot revoke an API token', async () => {
