@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.8 - 2026-12-26
+
+- Changed: the README names the scope that an app needs to receive changes.
+
 ## 0.0.7 - 2026-12-26
 
 - Added: `revoke` ends a customer's connection in Pipedrive.

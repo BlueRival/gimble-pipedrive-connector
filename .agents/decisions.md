@@ -12,7 +12,9 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - `authorization_code`: authorize at `oauth.pipedrive.com`, tokens at `oauth.pipedrive.com/oauth/token` with
     the client id and secret as HTTP basic auth and a form body. Access tokens last 60 minutes. The refresh token
     keeps its value and expires after 60 days without use, so `refreshTokenRotation: 'none'`; a grant unused for 60
-    days needs the install flow again (`auth_required`). `pkce: false` (not documented).
+    days needs the install flow again (`auth_required`). `pkce: false`: the docs do not mention
+    it. Pipedrive refused a sign-in that carried a challenge and was exchanged without its answer, and took the same
+    sign-in without a challenge (2026-12-26), so it seems to check PKCE. The connector does not rely on what is not documented.
     `revoke` sends the refresh token to `oauth.pipedrive.com/oauth/revoke`, which also uninstalls the app there.
   - `api_key`: a user's personal API token in the `x-api-token` header. One per user; making a new one breaks the
     old. `verifyApiKey` calls the current-user endpoint.
@@ -150,7 +152,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   `annual_revenue` of an organization is a choice of ranges in US dollars, so it is a custom field and not
   `annualRevenue`. The person field lists name the codes `emails` and `phones`; without contact sync they have no
   `job_title`, `birthday` or `postal_address`.
-- Unsettled: how a daily budget `429` differs from a burst `429`; PKCE; the mailbox API for email; that the type keys
+- Unsettled: how a daily budget `429` differs from a burst `429`; the mailbox API for email; that the type keys
   `task`, `call` and `meeting` exist in every account; whether a lead's title should follow a name change.
 
 - Changes: proof `watch`, with version 2 webhooks and basic auth, whose password is the secret of the watch. One webhook
@@ -158,6 +160,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   changes is an update of its pipeline. An activity whose type becomes another kind is `deleted` as the old kind and
   `created` as the new one. A delete with `merged_to_id` is `merged`.
 - The address of a webhook keeps its query, which holds the id of the watch (settled 2026-12-24).
-- Unsettled for changes: the scope that managing webhooks needs (the API definition names `admin`); whether a delete of a merged record always carries
+- The scope `webhooks:full` is enough to list, make and delete webhooks (settled 2026-12-26). The API definition names
+  `admin`, which the app did not have.
+- Unsettled for changes: whether a delete of a merged record always carries
   `merged_to_id`; what a restore sends; whether converting a lead sends a delete; the format of `meta.timestamp` (the
   guide says 10 characters, its samples hold RFC 3339; anything else gives no `at`).

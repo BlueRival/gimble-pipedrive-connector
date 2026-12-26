@@ -216,7 +216,7 @@ plan's limits in `limitsOverride` to use them.
 them. They report users, companies, contacts, deals, leads, pipelines, tasks, calls, meetings and notes that are
 created, updated or deleted, and companies, contacts and deals that are merged.
 
-- An app needs a scope that lets it manage webhooks.
+- An app needs the scope `webhooks:full`.
 - Pipedrive reports only the records that the signed-in user may see. Sign in as an admin to get them all.
 - A user can have at most 40 webhooks. A watch on every object uses 9.
 - Pipedrive waits 10 seconds for an answer. It deletes a webhook after 3 days without a successful one: start a new
@@ -228,6 +228,6 @@ These are taken from the documentation and wait for the live tests:
 
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync. An account
   without it refuses them.
-- Which scope managing webhooks needs, and what Pipedrive sends when a record is restored or a lead is converted.
+- What Pipedrive sends when a record is restored or a lead is converted.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive
