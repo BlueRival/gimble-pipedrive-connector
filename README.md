@@ -134,7 +134,7 @@ To receive changes, see [Changes](#changes).
 
 ## Live test
 
-`npm run test:live -w @gimble/pipedrive` runs the connector checks against a real Pipedrive account. It is never part of
+`npm run test:live` runs the connector checks against a real Pipedrive account. It is never part of
 `npm test` or CI. It reads these environment variables:
 
 | Variable                 | What it holds                                                                                                                                                                                                       |
