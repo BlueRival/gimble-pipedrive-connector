@@ -6,7 +6,7 @@
     "statements": 100
   },
   "tests": 392,
-  "testSeconds": 0.5,
+  "testSeconds": 0.4,
   "lintWarnings": 0,
   "vulnerabilities": 0,
   "size": {
