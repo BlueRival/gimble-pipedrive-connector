@@ -1,8 +1,8 @@
-// Sign-in, token refresh and API token checks, written from:
+// Sign-in, token refresh, revocation and API token checks, written from:
 // https://pipedrive.readme.io/docs/marketplace-oauth-authorization (authorize, code exchange, refresh, api_domain)
 // https://pipedrive.readme.io/docs/core-api-concepts-authentication (the x-api-token header)
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users/me: company id and name)
-// The docs name no revoke endpoint, so revoke is not declared.
+// https://pipedrive.readme.io/docs/app-uninstallation (revoke: the refresh token ends the installation)
 import { Instant } from '@gimble/server';
 import {
   type AuthContext,
@@ -13,7 +13,7 @@ import {
   type Outcome,
   SignedIn,
 } from '@gimble/server/connector';
-import { AUTHORIZE_URL, TOKEN_URL, v1 } from './api.js';
+import { AUTHORIZE_URL, REVOKE_URL, TOKEN_URL, v1 } from './api.js';
 import { classify } from './classify.js';
 import type { Options } from './options.js';
 import { Me, Token } from './vendor/auth.js';
@@ -56,6 +56,23 @@ function credentialsOf(ctx: AuthContext, token: Token): Credentials {
   });
 }
 
+/** Revokes the refresh token, which ends the sign-in and uninstalls the app in the customer's account. */
+async function revoke(ctx: AuthContext, credentials: Credentials, client: Client): Promise<Outcome<void>> {
+  if (credentials.kind !== 'oauth' || credentials.refreshToken === undefined) {
+    return fail('unsupported', 'Only a sign-in with a refresh token can be revoked here.');
+  }
+  const request: HttpRequest = {
+    method: 'POST',
+    url: REVOKE_URL,
+    operation: 'oauth.revoke',
+    retrySafe: true,
+    auth: { kind: 'basic', user: client.clientId, password: client.clientSecret },
+    body: { kind: 'form', value: { token: credentials.refreshToken, token_type_hint: 'refresh_token' } },
+  };
+  const done = await ctx.http.text(request, classify);
+  return done.ok ? { ok: true, value: undefined } : done;
+}
+
 function oauth({ clientId, clientSecret }: Client): Omit<ConnectorAuth, 'apply'> {
   const token = async (ctx: AuthContext, form: Readonly<Record<string, string>>) => {
     const request: HttpRequest = {
@@ -83,6 +100,7 @@ function oauth({ clientId, clientSecret }: Client): Omit<ConnectorAuth, 'apply'>
       }
       return token(ctx, { grant_type: 'refresh_token', refresh_token: credentials.refreshToken });
     },
+    revoke: (ctx, credentials) => revoke(ctx, credentials, { clientId, clientSecret }),
   };
 }
 

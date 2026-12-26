@@ -27,8 +27,8 @@ const me = {
 
 function oauth() {
   const auth = authFor(client);
-  if (auth.exchange === undefined || auth.refresh === undefined) throw new Error('oauth');
-  return { ...auth, exchange: auth.exchange, refresh: auth.refresh };
+  if (auth.exchange === undefined || auth.refresh === undefined || auth.revoke === undefined) throw new Error('oauth');
+  return { ...auth, exchange: auth.exchange, refresh: auth.refresh, revoke: auth.revoke };
 }
 
 describe('auth', () => {
@@ -132,10 +132,29 @@ describe('auth', () => {
     expect(apply({ kind: 'api_key', apiKey: 'k', attributes: {} })).toEqual({ headers: { 'x-api-token': 'k' } });
   });
 
-  it('offers only API tokens without the client id, and declares no revoke', () => {
-    const auth = authFor({});
-    expect(auth.exchange).toBeUndefined();
-    expect(oauth().revoke).toBeUndefined();
+  it('revokes the refresh token with the client as basic auth', async () => {
+    const { http, sent } = fakeHttp([{}]);
+    const old = { kind: 'oauth', accessToken: 'access-1', refreshToken: 'refresh-1', attributes: {} } as const;
+    expect(await oauth().revoke(authContext(http), old)).toEqual({ ok: true, value: undefined });
+    expect(sent).toMatchObject([
+      {
+        method: 'POST',
+        url: 'https://oauth.pipedrive.com/oauth/revoke',
+        auth: { kind: 'basic', user: 'client-1', password: 'secret-1' },
+        body: { kind: 'form', value: { token: 'refresh-1', token_type_hint: 'refresh_token' } },
+      },
+    ]);
+  });
+
+  it('cannot revoke an API token', async () => {
+    const { http, sent } = fakeHttp([]);
+    const got = await oauth().revoke(authContext(http), { kind: 'api_key', apiKey: 'key-1', attributes: {} });
+    expect(got.ok || got.error.code).toBe('unsupported');
+    expect(sent).toEqual([]);
+  });
+
+  it('offers only API tokens without the client id', () => {
+    expect(Object.keys(authFor({})).toSorted()).toEqual(['apply', 'verifyApiKey']);
   });
 });
 
