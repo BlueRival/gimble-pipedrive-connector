@@ -8,7 +8,7 @@ export const Token = z.looseObject({
   refresh_token: z.string().min(1).optional(),
   /** Seconds until the access token expires. */
   expires_in: z.number().int().positive(),
-  /** The scopes, separated by commas. */
+  /** The scopes, separated by spaces (seen on 2026-12-26); commas are read too. */
   scope: z.string().optional(),
   /** The company's own host, such as https://example.pipedrive.com. */
   api_domain: z.url({ protocol: /^https$/ }),
