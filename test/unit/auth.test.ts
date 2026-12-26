@@ -75,6 +75,16 @@ describe('auth', () => {
     });
   });
 
+  it.each(['base deals:full leads:full', 'base,deals:full,leads:full', 'base, deals:full, leads:full'])(
+    'keeps each granted scope on its own for the answer "%s"',
+    async (scope) => {
+      const { http } = fakeHttp([{ ...token, scope }]);
+      const old = { kind: 'oauth', accessToken: 'access-1', refreshToken: 'refresh-1', attributes: {} } as const;
+      const got = await oauth().refresh(authContext(http), old);
+      expect(got.ok && got.value).toMatchObject({ scopes: ['base', 'deals:full', 'leads:full'] });
+    },
+  );
+
   it('refreshes with the refresh token and keeps the company host', async () => {
     const { http, sent } = fakeHttp([{ ...token, access_token: 'access-2' }]);
     const old = {

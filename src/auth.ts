@@ -45,7 +45,7 @@ async function company(ctx: AuthContext, credentials: Credentials): Promise<Outc
 
 function credentialsOf(ctx: AuthContext, token: Token): Credentials {
   const expiresAt = Instant.parse(new Date(ctx.clock.now() + token.expires_in * 1000).toISOString());
-  const scopes = token.scope?.split(',').filter((scope) => scope !== '');
+  const scopes = token.scope?.split(/[ ,]+/).filter((scope) => scope !== '');
   return Credentials.parse({
     kind: 'oauth',
     accessToken: token.access_token,

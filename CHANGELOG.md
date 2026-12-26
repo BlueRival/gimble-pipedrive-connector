@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.6 - 2026-12-26
+
+- Fixed: the scopes a customer granted are kept one by one.
+
 ## 0.0.5 - 2026-12-26
 
 - Internal: the live test signs in through an app, and keeps the connection for later runs.
