@@ -1,5 +1,6 @@
 // Where the Pipedrive API lives, from:
 // https://pipedrive.readme.io/docs/marketplace-oauth-authorization (authorize and token URLs, api_domain)
+// https://pipedrive.readme.io/docs/app-uninstallation (revoke URL)
 // https://pipedrive.readme.io/docs/core-api-concepts-authentication (the shared host for API tokens)
 // https://pipedrive.readme.io/docs/pipedrive-api-v2-migration-guide (the /api/v1 and /api/v2 path prefixes)
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (servers: https://api.pipedrive.com/v1)
@@ -11,6 +12,7 @@ export const API_VERSION = 'v2';
 export const API_BASE = 'https://api.pipedrive.com';
 export const AUTHORIZE_URL = 'https://oauth.pipedrive.com/oauth/authorize';
 export const TOKEN_URL = 'https://oauth.pipedrive.com/oauth/token';
+export const REVOKE_URL = 'https://oauth.pipedrive.com/oauth/revoke';
 
 /** The host a grant's requests go to: the company host from the token response, or the shared host. */
 export const hostOf = (credentials: Credentials) => credentials.attributes['apiDomain'] ?? API_BASE;

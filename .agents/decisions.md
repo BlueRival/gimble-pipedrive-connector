@@ -12,8 +12,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - `authorization_code`: authorize at `oauth.pipedrive.com`, tokens at `oauth.pipedrive.com/oauth/token` with
     the client id and secret as HTTP basic auth and a form body. Access tokens last 60 minutes. The refresh token
     keeps its value and expires after 60 days without use, so `refreshTokenRotation: 'none'`; a grant unused for 60
-    days needs the install flow again (`auth_required`). `pkce: false` (not documented). No revoke
-    endpoint is documented: `revoke` is not declared.
+    days needs the install flow again (`auth_required`). `pkce: false` (not documented).
+    `revoke` sends the refresh token to `oauth.pipedrive.com/oauth/revoke`, which also uninstalls the app there.
   - `api_key`: a user's personal API token in the `x-api-token` header. One per user; making a new one breaks the
     old. `verifyApiKey` calls the current-user endpoint.
 - Tenancy: `one_per_grant`, one company account per grant. `tenant.tenantId` is the numeric company id from the
