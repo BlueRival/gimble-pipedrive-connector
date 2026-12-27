@@ -162,6 +162,13 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - The address of a webhook keeps its query, which holds the id of the watch (settled 2026-12-24).
 - The scope `webhooks:full` is enough to list, make and delete webhooks (settled 2026-12-26). The API definition names
   `admin`, which the app did not have.
-- Unsettled for changes: whether a delete of a merged record always carries
-  `merged_to_id`; what a restore sends; whether converting a lead sends a delete; the format of `meta.timestamp` (the
-  guide says 10 characters, its samples hold RFC 3339; anything else gives no `at`).
+- What webhooks send, seen in an account on 2026-12-27 with contacts, companies, deals and a lead:
+  - `meta.timestamp` is RFC 3339 with milliseconds, such as `2026-12-27T18:53:34.361Z`.
+  - A merge of two contacts, companies or deals sends one delete, whose `merged_to_id` names the record that is left.
+    Nothing is sent about the one that is left.
+  - A restored deal sends a `create`, and a restored contact a `change`. So a restore is `created` or `updated`; nothing
+    in the request tells it from another create or change.
+  - A converted lead sends a `delete`, next to a `change` with the same time. The deal it became sends a `create`.
+  - Requests arrive within about 2 seconds and not in the order of the changes: a `change` of the lead came after its
+    `delete`. `at` tells the order.
+  - A new company sends a `create` and a `change` of its `update_time` only.
