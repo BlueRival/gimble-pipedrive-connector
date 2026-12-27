@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.10 - 2026-12-27
+
+- Fixed: an attendee without an email address is no longer refused.
+
 ## 0.0.9 - 2026-12-27
 
 - Added: the sign-in uses PKCE.
