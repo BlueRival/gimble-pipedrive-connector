@@ -132,27 +132,6 @@ who signed in. Requests go to the company's own host, which Pipedrive names at s
 
 To receive changes, see [Changes](#changes).
 
-## Live test
-
-`npm run test:live` runs the connector checks against a real Pipedrive account. It is never part of
-`npm test` or CI. It reads these environment variables:
-
-| Variable                         | What it holds                                                                                                                                                                                                       |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GIMBLE_PIPEDRIVE_TOKEN`         | The personal API token of a user in a Pipedrive sandbox. Needed when no app is given.                                                                                                                               |
-| `GIMBLE_PIPEDRIVE_CLIENT_ID`     | The client id of your app. With it and the secret, the run signs in through the app.                                                                                                                                |
-| `GIMBLE_PIPEDRIVE_CLIENT_SECRET` | The client secret of the same app.                                                                                                                                                                                  |
-| `GIMBLE_LIVE_SEED`               | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                                                    |
-| `GIMBLE_LIVE_PROFILE`            | Optional: `hard` writes names with quotes and accents and empties every field that can be emptied.                                                                                                                  |
-| `GIMBLE_LIVE_RECORD`             | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                                                                             |
-| `GIMBLE_LIVE_ADDRESS`            | Optional: a public https address that forwards to `http://localhost:8766` on your machine, such as that of a tunnel. With it, the run also checks that the CRM reports the records it creates, updates and deletes. |
-
-With an app, register `http://localhost:8765/callback` as its return address. The first run logs an address to open in
-your browser, where you sign in to the test account. The run keeps the connection in `.env.connection`, which git ignores,
-and later runs use it without a sign-in. That file holds the credentials of the account. Delete it to sign in again.
-
-The run creates records in the account and deletes them at the end.
-
 ## Request limits
 
 The connector paces requests to the limits of Pipedrive's lowest plan for each sign-in: 80 per 2.5 seconds with OAuth,
@@ -224,7 +203,7 @@ created, updated or deleted, and companies, contacts and deals that are merged.
 
 ## Not yet checked against a Pipedrive account
 
-These are taken from the documentation and wait for the live tests:
+These are taken from the documentation, and no call to the CRM has confirmed them:
 
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync. An account
   without it refuses them.
