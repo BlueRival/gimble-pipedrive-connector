@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.13 - 2026-12-27
+
+- Document how restored records and converted leads are reported, and that changes can arrive out of order.
+
 ## 0.0.12 - 2026-12-27
 
 - Internal: the live test is removed. Every test runs against mocked answers.

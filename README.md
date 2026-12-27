@@ -200,6 +200,8 @@ created, updated or deleted, and companies, contacts and deals that are merged.
 - A user can have at most 40 webhooks. A watch on every object uses 9.
 - Pipedrive waits 10 seconds for an answer. It deletes a webhook after 3 days without a successful one: start a new
   watch when changes stop arriving.
+- A restored record is reported as created or updated, and a converted lead as deleted.
+- Changes can arrive in another order than they were made. Use `at` to order them.
 
 ## Not yet checked against a Pipedrive account
 
@@ -207,6 +209,5 @@ These are taken from the documentation, and no call to the CRM has confirmed the
 
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync. An account
   without it refuses them.
-- What Pipedrive sends when a record is restored or a lead is converted.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive
