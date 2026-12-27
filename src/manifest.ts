@@ -15,8 +15,8 @@ export const manifest: ConnectorManifest = {
   displayName: 'Pipedrive',
   tenancy: 'one_per_grant',
   grantTypes: ['authorization_code', 'api_key'],
-  // The docs name no PKCE parameters.
-  pkce: false,
+  // Not in the docs. A sign-in with a challenge was refused without its answer (2026-12-26).
+  pkce: true,
   // A refresh returns the same refresh token, with its 60 days of validity started again.
   refreshTokenRotation: 'none',
   allowedHosts: ['oauth.pipedrive.com', 'api.pipedrive.com', '*.pipedrive.com'],
