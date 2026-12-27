@@ -290,6 +290,14 @@ describe('meetings: writing', () => {
     });
   });
 
+  it('sends an empty address for an attendee without one, and reads it back as none', () => {
+    const ref = { objectType: 'contact', id: RemoteId.parse('70') } as const;
+    const sent = meetingSent({ attendees: [{ ref }] }, view, { clear: [] });
+    expect(sent).toMatchObject({ ok: true, value: { attendees: [{ email: '', person_id: 70 }] } });
+    const raw = activity({ type: 'meeting', due_date: '2026-02-03', attendees: [{ email: '', person_id: 70 }] });
+    expect(meetingOf(raw, view).attendees).toEqual([{ ref }]);
+  });
+
   it('refuses an attendee linked to a record Pipedrive cannot link one to', () => {
     const attendees = [{ ref: { objectType: 'lead', id: RemoteId.parse('a1b2') } }] as const;
     expect(meetingSent({ attendees }, view, { clear: [] })).toMatchObject({

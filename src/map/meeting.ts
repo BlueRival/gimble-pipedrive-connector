@@ -129,11 +129,12 @@ function attendeeRefSent(path: string, ref: MeetingAttendee['ref']): Part {
 function attendeesSent(attendees: readonly MeetingAttendee[] | undefined): Part {
   if (attendees === undefined) return { ok: true, value: {} };
   const sent: JsonObject[] = [];
-  for (const [index, { email, name, ref, response }] of attendees.entries()) {
+  // Pipedrive refuses an attendee without an address, and keeps an empty one, which is read back as no address.
+  for (const [index, { email = '', name, ref, response }] of attendees.entries()) {
     const linked = attendeeRefSent(`attendees.${String(index)}.ref`, ref);
     if (!linked.ok) return linked;
     const status = response === undefined ? undefined : statuses[response];
-    sent.push({ ...entry('email', email), ...entry('name', name), ...linked.value, ...entry('status', status) });
+    sent.push({ email, ...entry('name', name), ...linked.value, ...entry('status', status) });
   }
   return { ok: true, value: { attendees: sent } };
 }

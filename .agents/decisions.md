@@ -87,7 +87,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     `startAt`, `endAt` and `allDay` keeps the others from the current activity. `location` is the address `value`.
     Attendees are read with `include_fields=attendees`: `person_id` is a contact, `user_id` a user; `accepted`,
     `declined` and `tentative` are themselves, `noreply` and `needsAction` are `none`, and `none` is written as
-    `noreply`. Custom fields from `activityFields`.
+    `noreply`. The vendor refuses an attendee without `email` and takes an empty one (seen on 2026-12-27), so an attendee
+    without an address is sent with an empty one, which is read as none. Custom fields from `activityFields`.
   - note: `notes` (version 1 only), offset pages: the cursor is `next_start`, sorted by `id` (or by `update_time` with
     `updated_since` in whole seconds, so `modifiedSince` is `best_effort`: a note changed during the scan moves to the
     end and can push another past the offset). Inactive notes (`active_flag` false) are left out of lists and a get of
