@@ -73,6 +73,15 @@ async function revoke(ctx: AuthContext, credentials: Credentials, client: Client
   return done.ok ? { ok: true, value: undefined } : done;
 }
 
+/** Where a person signs in, with the PKCE challenge that the exchange answers. */
+const signInAddress =
+  (clientId: string): NonNullable<ConnectorAuth['authorizationUrl']> =>
+  ({ redirectUri, state, pkceChallenge }) => {
+    const pkce = pkceChallenge === undefined ? {} : { code_challenge: pkceChallenge, code_challenge_method: 'S256' };
+    const query = { client_id: clientId, redirect_uri: redirectUri, state, ...pkce };
+    return `${AUTHORIZE_URL}?${new URLSearchParams(query).toString()}`;
+  };
+
 function oauth({ clientId, clientSecret }: Client): Omit<ConnectorAuth, 'apply'> {
   const token = async (ctx: AuthContext, form: Readonly<Record<string, string>>) => {
     const request: HttpRequest = {
@@ -87,11 +96,11 @@ function oauth({ clientId, clientSecret }: Client): Omit<ConnectorAuth, 'apply'>
     return got.ok ? { ok: true as const, value: credentialsOf(ctx, got.value.value) } : got;
   };
   return {
-    authorizationUrl: ({ redirectUri, state }) =>
-      `${AUTHORIZE_URL}?${new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri, state }).toString()}`,
-    exchange: async (ctx, { redirectUri, callbackParams }) => {
+    authorizationUrl: signInAddress(clientId),
+    exchange: async (ctx, { redirectUri, callbackParams, pkceVerifier }) => {
+      const verifier = pkceVerifier === undefined ? {} : { code_verifier: pkceVerifier };
       const code = callbackParams['code'] ?? '';
-      const got = await token(ctx, { grant_type: 'authorization_code', code, redirect_uri: redirectUri });
+      const got = await token(ctx, { grant_type: 'authorization_code', code, redirect_uri: redirectUri, ...verifier });
       return got.ok ? company(ctx, got.value) : got;
     },
     refresh: async (ctx, credentials) => {

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.9 - 2026-12-27
+
+- Added: the sign-in uses PKCE.
+
 ## 0.0.8 - 2026-12-26
 
 - Changed: the README names the scope that an app needs to receive changes.

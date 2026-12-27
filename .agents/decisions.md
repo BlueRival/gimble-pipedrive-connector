@@ -12,9 +12,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - `authorization_code`: authorize at `oauth.pipedrive.com`, tokens at `oauth.pipedrive.com/oauth/token` with
     the client id and secret as HTTP basic auth and a form body. Access tokens last 60 minutes. The refresh token
     keeps its value and expires after 60 days without use, so `refreshTokenRotation: 'none'`; a grant unused for 60
-    days needs the install flow again (`auth_required`). `pkce: false`: the docs do not mention
-    it. Pipedrive refused a sign-in that carried a challenge and was exchanged without its answer, and took the same
-    sign-in without a challenge (2026-12-26), so it seems to check PKCE. The connector does not rely on what is not documented.
+    days needs the install flow again (`auth_required`). `pkce: true`: the docs do not mention
+    it, but a sign-in with a challenge was refused without its answer and taken with it (2026-12-26).
     `revoke` sends the refresh token to `oauth.pipedrive.com/oauth/revoke`, which also uninstalls the app there.
   - `api_key`: a user's personal API token in the `x-api-token` header. One per user; making a new one breaks the
     old. `verifyApiKey` calls the current-user endpoint.
