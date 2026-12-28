@@ -45,7 +45,7 @@
           ],
           "attendees": null,
           "public_description": null,
-          "priority": null,
+          "priority": 29,
           "note": "Ask about the renewal",
           "custom_fields": {
             "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1

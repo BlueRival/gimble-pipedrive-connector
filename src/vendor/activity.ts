@@ -35,6 +35,8 @@ export const VendorActivity = z.looseObject({
   duration: text,
   done: z.boolean().nullish(),
   marked_as_done_time: text,
+  /** The id of an option of the field `priority`. */
+  priority: id,
   location: PostalAddress.nullish(),
   participants: z.array(Participant).nullish(),
   attendees: z.array(Attendee).nullish(),

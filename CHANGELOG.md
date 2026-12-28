@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.16 - 2026-12-28
+
+- The priority of a task can be read and written.
+
 ## 0.0.15 - 2026-12-28
 
 - Deleted companies, contacts, tasks, calls, meetings and notes can be listed for 28 days.

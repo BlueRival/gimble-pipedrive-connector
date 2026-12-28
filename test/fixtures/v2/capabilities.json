@@ -611,10 +611,10 @@
             "clearable": false
           },
           "priority": {
-            "readable": false,
-            "writable": "never",
+            "readable": true,
+            "writable": "always",
             "requiredOnCreate": false,
-            "clearable": false
+            "clearable": true
           },
           "taskStatus": {
             "readable": false,

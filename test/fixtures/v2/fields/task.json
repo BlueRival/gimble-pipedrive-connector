@@ -56,6 +56,28 @@
             ],
             "is_custom_field": false,
             "is_optional_response_field": false
+          },
+          {
+            "field_name": "Priority",
+            "field_code": "priority",
+            "field_type": "enum",
+            "options": [
+              {
+                "id": 29,
+                "label": "High"
+              },
+              {
+                "id": 30,
+                "label": "Medium"
+              },
+              {
+                "id": 31,
+                "label": "Low"
+              }
+            ],
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
           }
         ],
         "additional_data": {
@@ -105,6 +127,33 @@
       "custom": false,
       "required": false,
       "readOnly": true
+    },
+    {
+      "objectType": "task",
+      "key": "priority",
+      "label": "Priority",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "29",
+          "label": "High",
+          "active": true
+        },
+        {
+          "key": "30",
+          "label": "Medium",
+          "active": true
+        },
+        {
+          "key": "31",
+          "label": "Low",
+          "active": true
+        }
+      ],
+      "unifiedField": "priority"
     }
   ]
 }

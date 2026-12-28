@@ -29,7 +29,8 @@
         "type": "enum",
         "value": "1"
       }
-    }
+    },
+    "priority": "high"
   },
   "request": {
     "method": "POST",
@@ -53,7 +54,8 @@
       "due_time": "15:00",
       "custom_fields": {
         "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1
-      }
+      },
+      "priority": 29
     }
   },
   "responses": [
@@ -90,7 +92,7 @@
           ],
           "attendees": null,
           "public_description": null,
-          "priority": null,
+          "priority": 29,
           "note": "Ask about the renewal",
           "custom_fields": {
             "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1
