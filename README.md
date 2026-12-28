@@ -181,7 +181,7 @@ plan's limits in `limitsOverride` to use them.
   activities of their own kind, so a page may come back with fewer items than asked for.
 - Notes: list, get, create, update and delete. The body, which Pipedrive keeps as HTML, is written as plain text and read
   as both. The author can be read and written. A note links at
-  most one contact, one company, one deal and one lead, set when it is created. A list of changes may miss a note that
+  most one contact, one company, one deal and one lead, and at least one of them. A list of changes may miss a note that
   changes while the list is read; read the list again to catch it.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
   as custom fields but not written. Address, time and range fields are not converted. An amount without a currency gets the currency of the signed-in

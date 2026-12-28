@@ -856,7 +856,7 @@
           },
           "links": {
             "readable": true,
-            "writable": "create_only",
+            "writable": "always",
             "requiredOnCreate": true,
             "clearable": false
           }

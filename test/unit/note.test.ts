@@ -171,6 +171,21 @@ describe('notes: writing', () => {
     expect(got?.ok && got.value.id).toBe('910');
   });
 
+  it('changes the links to exactly the ones given', async () => {
+    const { ctx, sent } = run([{ success: true, data: note(910) }]);
+    const links = [{ objectType: 'company' as const, id: id('512') }];
+    await notes.update?.(ctx, id('910'), { changes: { links }, options: {} });
+    const value = { person_id: null, org_id: 512, deal_id: null, lead_id: null };
+    expect(sent[0]?.body).toEqual({ kind: 'json', value });
+  });
+
+  it('refuses to take every link off, without a call', async () => {
+    const { ctx, sent } = run([]);
+    const got = await notes.update?.(ctx, id('910'), { changes: { links: [] }, options: {} });
+    expect(got).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'links' }] } });
+    expect(sent).toEqual([]);
+  });
+
   it('gives not_found for an update or delete of an id that is not a Pipedrive id, without a call', async () => {
     const { ctx, sent } = run([]);
     const update = await notes.update?.(ctx, id('abc'), { changes: { body: 'x' }, options: {} });

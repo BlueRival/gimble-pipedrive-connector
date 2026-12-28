@@ -1,7 +1,7 @@
 // The note handlers. Notes are only in version 1, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /notes: start, limit, sort "field_name_1 ASC",
 // updated_since "RFC3339 format without fractional seconds"; POST /notes; GET, PUT, DELETE /notes/{id})
-import type { ListQuery, Note, NoteCreate, NoteUpdate, Page, RemoteId } from '@gimble/server';
+import type { JsonObject, ListQuery, Note, NoteCreate, NoteUpdate, Page, RemoteId } from '@gimble/server';
 import {
   type CallContext,
   fail,
@@ -12,7 +12,7 @@ import {
 } from '@gimble/server/connector';
 import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';
-import { noteOf, noteSent } from './map/note.js';
+import { noteOf, noteSent, noteUpdateSent } from './map/note.js';
 import { entry } from './map/record.js';
 import { changedSince, numeric } from './records.js';
 import { foreignCursor, nextStart, offsetQuery, v1Request } from './v1.js';
@@ -43,8 +43,7 @@ async function get(ctx: CallContext, id: RemoteId): Promise<Outcome<Note>> {
 }
 
 /** Sends a create or an update, and reads back the note Pipedrive returns. */
-async function write(ctx: CallContext, sent: HttpRequest, changes: NoteCreate | NoteUpdate): Promise<Outcome<Note>> {
-  const body = noteSent(changes);
+async function write(ctx: CallContext, sent: HttpRequest, body: Outcome<JsonObject>): Promise<Outcome<Note>> {
   if (!body.ok) return body;
   const got = await ctx.http.json({ ...sent, body: { kind: 'json', value: body.value } }, OneNote, classify);
   return got.ok ? { ok: true, value: noteOf(got.value.value.data) } : got;
@@ -60,10 +59,10 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = {
   list,
   get: (ctx, id) => get(ctx, id),
   create: (ctx, changes) =>
-    write(ctx, { ...request(ctx, 'note.create', 'notes'), method: 'POST', retrySafe: false }, changes),
+    write(ctx, { ...request(ctx, 'note.create', 'notes'), method: 'POST', retrySafe: false }, noteSent(changes)),
   update: (ctx, id, { changes }) => {
     if (numeric.exec(id) === null) return Promise.resolve(fail('not_found', messages[404]));
-    return write(ctx, { ...request(ctx, 'note.update', `notes/${id}`), method: 'PUT' }, changes);
+    return write(ctx, { ...request(ctx, 'note.update', `notes/${id}`), method: 'PUT' }, noteUpdateSent(changes));
   },
   delete: remove,
 };
@@ -94,6 +93,6 @@ export const noteFeatures: FeatureOf<'note'> = {
     body: { ...readWrite, requiredOnCreate: true, clearable: false },
     bodyHtml: readOnly,
     ownerId: { ...readWrite, clearable: false },
-    links: { readable: true, writable: 'create_only', requiredOnCreate: true, clearable: false },
+    links: { ...readWrite, requiredOnCreate: true, clearable: false },
   },
 };
