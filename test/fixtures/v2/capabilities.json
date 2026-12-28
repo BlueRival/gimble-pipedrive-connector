@@ -101,10 +101,10 @@
             "clearable": false
           },
           "domain": {
-            "readable": false,
-            "writable": "never",
+            "readable": true,
+            "writable": "always",
             "requiredOnCreate": false,
-            "clearable": false
+            "clearable": true
           },
           "website": {
             "readable": true,

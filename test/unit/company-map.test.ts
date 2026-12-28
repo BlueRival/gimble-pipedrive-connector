@@ -68,6 +68,7 @@ describe('companyOf', () => {
       id: '1',
       name: 'Organization Name',
       website: 'https://www.company.com',
+      domain: 'company.com',
       industry: '2',
       employeeCount: 10,
       ownerId: '1',

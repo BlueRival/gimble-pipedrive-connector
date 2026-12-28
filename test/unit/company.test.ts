@@ -101,6 +101,18 @@ describe('companies: writing', () => {
     expect(got?.ok && got.value.id).toBe('9');
   });
 
+  it('keeps a domain as the website, and refuses a domain that differs from the website', async () => {
+    const { ctx, sent } = context([
+      { success: true, data: { ...organization(9), website: 'https://www.example.com' } },
+    ]);
+    const got = await companies.create?.(ctx, { name: 'Example Co', domain: 'www.example.com' });
+    expect(sent[0]?.body).toEqual({ kind: 'json', value: { name: 'Example Co', website: 'example.com' } });
+    expect(got?.ok && got.value.domain).toBe('example.com');
+    const other = { name: 'Example Co', domain: 'example.com', website: 'https://other.example.com' };
+    expect(await companies.create?.(ctx, other)).toMatchObject({ error: { issues: [{ path: 'domain' }] } });
+    expect(sent).toHaveLength(1);
+  });
+
   it('updates with a PATCH that clears the fields named', async () => {
     const { ctx, sent } = context([{ success: true, data: organization(4) }]);
     const changes = { employeeCount: 12 };

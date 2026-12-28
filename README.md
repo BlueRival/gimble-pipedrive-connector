@@ -144,8 +144,9 @@ plan's limits in `limitsOverride` to use them.
   and is listed only when `includeArchived` is set. Pipedrive keeps a user's full name only, so `firstName` and
   `lastName` are not read.
 - Companies (Pipedrive organizations): list, get, create, update, delete, and search by exact name. Name, website,
-  industry, employee count, owner and address can be read and written; a company has at most one address. Domain,
-  description, parent company, emails, phones and annual revenue are not read. Lists of changes take whole seconds,
+  industry, employee count, owner and address can be read and written; a company has at most one address. The
+  domain is that of the website, and a domain that is written becomes the website: Pipedrive has one field for both.
+  Description, parent company, emails, phones and annual revenue are not read. Lists of changes take whole seconds,
   oldest first. Search is not case sensitive in Pipedrive; the connector keeps only names that match exactly.
 - Contacts (Pipedrive persons): list, get, create, update, delete, and search by exact email, phone or name. First and
   last name, owner, company, emails and phones can be read and written. Title, birthday and postal address are read

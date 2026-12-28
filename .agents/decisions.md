@@ -25,7 +25,12 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - allowedHosts: `oauth.pipedrive.com`, `api.pipedrive.com`, `*.pipedrive.com`.
 - Objects:
   - user: `users` (v1), read only.
-  - company: `organizations`. contact: `persons`; `companyId` from `org_id` (one organization per person).
+  - company: `organizations`. `domain` is read from `website` and written to it by core's `domainToWebsite`. No search by
+    domain: the search looks at name, address, notes and custom fields only, and a filter on the website has to be saved
+    in the account first (`POST /v1/filters`), which would leave filters there that nobody asked for. `parentCompanyId`
+    is not declared: `GET /v1/organizationRelationships` takes one `org_id`, so a page of 100 companies would cost 100
+    calls of 20 tokens each.
+  - contact: `persons`; `companyId` from `org_id` (one organization per person).
     `title`, `birthday` and `addresses` (`job_title`, `birthday`, `postal_address`) are read only: the vendor takes them
     only with contact sync. A create sends both name parts, `''` for the one not given; an update sends only the parts
     given. Email and phone labels: only `work` and `home` are documented, but any label is
