@@ -153,7 +153,8 @@ plan's limits in `limitsOverride` to use them.
   needs a first or last name. The kinds of emails and phones are kept as
   Pipedrive labels: a personal email has the label `home`, and a label that is no kind reads as `other`. Only the
   first email and the first phone marked primary are read as primary.
-- Leads: list, get, create, update, delete, convert, and search by exact name (the lead's title). A Pipedrive lead holds
+- Leads: list, get, create, update, delete, convert, and search by email, phone and exact name (the lead's title). A search by
+  email or phone finds the leads of each contact that has it, one contact per page. A Pipedrive lead holds
   a title, an owner and links to one contact and one company, so a lead's names, emails, phones and title come from its
   contact and its company name from its company. First and last name, owner, company name, emails and phones can be
   written: a create makes the company (when a company name is given), the contact and the lead, in that order, and an

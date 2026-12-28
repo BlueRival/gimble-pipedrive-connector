@@ -276,6 +276,8 @@
       "lead": {
         "modifiedSince": "best_effort",
         "searchFields": [
+          "email",
+          "phone",
           "name"
         ],
         "searchConsistency": "eventual",
