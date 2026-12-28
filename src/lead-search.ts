@@ -6,6 +6,7 @@
 import type { Lead, Page, SearchQuery } from '@gimble/server';
 import { type CallContext, fail, normalizeName, type Outcome } from '@gimble/server/connector';
 import { classify } from './classify.js';
+import { searchPeople } from './lead-people.js';
 import { leadsOf, vendorLead } from './lead-read.js';
 import { entry } from './map/record.js';
 import { nextOf, request, viewOf } from './records.js';
@@ -43,7 +44,9 @@ async function leadsById(ctx: CallContext, ids: readonly string[]): Promise<Outc
 }
 
 export async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<Lead>>> {
-  if (query.field !== 'name') return fail('unsupported', 'This CRM searches leads by name only.');
+  const { field } = query;
+  if (field === 'domain') return fail('unsupported', 'This CRM searches leads by email, phone or name.');
+  if (field !== 'name') return searchPeople(ctx, query, field);
   const matched = await titlesMatching(ctx, query);
   if (!matched.ok) return matched;
   const { ids, next } = matched.value;

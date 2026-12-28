@@ -118,7 +118,10 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - Search: the vendor search endpoints with `exact_match`: persons by email, phone and name; organizations by name; leads
   and deals by title, the unified `name`; users by email with `GET /users/find` (version 1), active ones only. Name matches keep only exact ones, case included. Phone matches are then filtered by
   core's normalizer. A lead hit carries only the id and title, and leads have no list by ids, so each hit is read with
-  its own call; a lead search page holds at most 20 hits, and a hit whose lead is gone is left out. Company domain
+  its own call; a lead search page holds at most 20 hits, and a hit whose lead is gone is left out. Leads by email
+  or phone: one person per page from `persons/search` with `limit=1`, then `leads` and `leads/archived` with that
+  `person_id` (settled 2026-12-28; the search by title finds archived leads too). The cursor is the place among the
+  leads, `|`, and the vendor cursor that finds the person. Company domain
   search is not declared (the website field is not searchable). Search is index-served: `searchConsistency: eventual`.
 - Concurrency: `optimisticConcurrency: false`.
 - Clearing (seen on 2026-12-24): `null` empties custom fields, links, `probability`, `note`, `duration` and `location`.

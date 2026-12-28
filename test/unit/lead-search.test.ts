@@ -40,8 +40,8 @@ const search = (ctx: CallContext, value: string, more: object = {}) =>
   leads.search?.(ctx, { field: 'name', value, ...more });
 
 describe('leads: search', () => {
-  it('declares a search by name that the index serves', () => {
-    expect(leadFeatures).toMatchObject({ searchFields: ['name'], searchConsistency: 'eventual' });
+  it('declares a search by email, phone and name that the index serves', () => {
+    expect(leadFeatures).toMatchObject({ searchFields: ['email', 'phone', 'name'], searchConsistency: 'eventual' });
   });
 
   it('counts a lead search against the lower search limit', () => {
@@ -85,7 +85,7 @@ describe('leads: search', () => {
 
   it('refuses fields it cannot search, without a call', async () => {
     const { ctx, sent } = run([]);
-    const got = await leads.search?.(ctx, { field: 'email', value: 'ada@example.com' });
+    const got = await leads.search?.(ctx, { field: 'domain', value: 'example.com' });
     expect(got).toMatchObject({ ok: false, error: { code: 'unsupported' } });
     expect(sent).toHaveLength(0);
   });

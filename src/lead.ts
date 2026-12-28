@@ -1,7 +1,5 @@
 // The lead handlers. Leads are only in version 1, written from:
-// https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /leads: "not archived leads", start, limit, sort
-// "field_name_1 ASC", updated_since, converted "When set to true, also returns converted leads"; GET /leads/archived:
-// the same parameters; DELETE /leads/{id})
+// https://developers.pipedrive.com/docs/api/v1/openapi.yaml (DELETE /leads/{id})
 // The docs do not say whether a deleted lead can be brought back, so deletion is declared permanent.
 import type { Lead, ListQuery, Page } from '@gimble/server';
 import { type CallContext, fail, type FeatureOf, type LeadHandler, type Outcome } from '@gimble/server/connector';
@@ -9,46 +7,16 @@ import { bothLists, type PageOf } from './archive.js';
 import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { convert } from './lead-convert.js';
-import { leadsOf, linkedLead, maxLeads, vendorLead } from './lead-read.js';
+import { leadPage } from './lead-page.js';
+import { linkedLead, vendorLead } from './lead-read.js';
 import { search } from './lead-search.js';
 import { leadWrites } from './lead-write.js';
 import { leadIdPattern } from './map/lead.js';
-import { entry, type View } from './map/record.js';
-import { changedSince, reader, viewOf } from './records.js';
-import { foreignCursor, nextStart, offsetQuery, v1Request } from './v1.js';
-import { LeadPage } from './vendor/lead.js';
+import { reader, viewOf } from './records.js';
+import { foreignCursor, v1Request } from './v1.js';
 
 /** An offset, or `archived:` and an offset into the archived leads. */
 const leadCursor = /^(?:\d+|archived:\d*)$/;
-
-interface PageAsked {
-  readonly query: ListQuery;
-  readonly view: View;
-}
-
-/** One page of the leads that are archived or not, converted ones included. */
-async function leadPage(
-  ctx: CallContext,
-  { query, view }: PageAsked,
-  [archived, cursor]: readonly [boolean, string | undefined],
-): Promise<Outcome<Page<Lead>>> {
-  const { cursor: _, ...rest } = query;
-  const asked = { ...rest, pageSize: Math.min(query.pageSize ?? maxLeads, maxLeads), ...entry('cursor', cursor) };
-  const sent = {
-    ...v1Request(ctx, 'lead.list', archived ? 'leads/archived' : 'leads'),
-    query: { ...offsetQuery(asked), converted: 'true' },
-  };
-  const got = await ctx.http.json(sent, LeadPage, classify);
-  if (!got.ok) return got;
-  const { data, additional_data: more } = got.value.value;
-  const leads = await leadsOf(ctx, data ?? [], view);
-  if (!leads.ok) return leads;
-  const items = leads.value.map(reader((lead: Lead) => lead, view, query.fields));
-  return {
-    ok: true,
-    value: { items: items.filter(changedSince(query.modifiedSince)), ...entry('nextCursor', nextStart(more)) },
-  };
-}
 
 /** The leads that are not archived, then, when asked for, the archived ones. */
 async function list(ctx: CallContext, query: ListQuery): Promise<Outcome<Page<Lead>>> {
@@ -92,7 +60,7 @@ export const leads: LeadHandler = {
 export const leadFeatures: FeatureOf<'lead'> = {
   // A lead changed while a sync pages moves to the end, so the offset pages after it can skip one.
   modifiedSince: 'best_effort',
-  searchFields: ['name'],
+  searchFields: ['email', 'phone', 'name'],
   searchConsistency: 'eventual',
   customFields: true,
   optimisticConcurrency: false,
