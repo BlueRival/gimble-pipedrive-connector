@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.17 - 2026-12-28
+
+- Leads can be found by the email address or phone number of their contact.
+
 ## 0.0.16 - 2026-12-28
 
 - The priority of a task can be read and written.
