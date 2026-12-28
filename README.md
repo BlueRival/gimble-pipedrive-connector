@@ -160,7 +160,8 @@ plan's limits in `limitsOverride` to use them.
   written: a create makes the company (when a company name is given), the contact and the lead, in that order, and an
   update changes the linked contact and company, or makes and links them when the lead has none. If a step of a create
   fails, the error lists what was already made. Name, address, conversion state and the ids of the converted records are
-  read only; website, source, lead status and conversion time are not read. Custom fields are the custom deal fields.
+  read only; so are the company's website, the source and the time of the conversion. Lead
+  status is not read: a Pipedrive lead can have several labels. Custom fields are the custom deal fields.
   With `includeArchived`, the archived leads follow the others in the same list. A list of changes may miss a lead that
   changes while the list is read; read the list again to catch it.
 - Deals: list, get, create, update, delete, list deleted, and search by exact name. Name, amount, probability, expected close date,

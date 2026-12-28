@@ -1,11 +1,13 @@
 // How Pipedrive leads become unified leads and back, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /leads/{id}: title, person_id, organization_id,
-// deal_id, is_archived; POST /leads: "A lead always has to be linked to a person or an organization or both"; PATCH
-// /leads/{id}: "Send null to unset a property"; custom fields "in the same format as with the Deals endpoints", which
-// for money is the amount under the field code and the currency under `<code>_currency`). An account showed the rest on
-// 2026-12-24: it takes the amount and the currency only together, and gives the choices of a `set` field as "47,48".
+// deal_id, is_archived, origin; POST /leads: "A lead always has to be linked to a person or an organization or both";
+// PATCH /leads/{id}: "Send null to unset a property"; custom fields "in the same format as with the Deals endpoints",
+// which for money is the amount under the field code and the currency under `<code>_currency`). An account showed the
+// rest on 2026-12-24: it takes the amount and the currency only together, and gives the choices of a `set` field as
+// "47,48".
 import { type CustomFieldChange, type CustomFieldWrite, type JsonObject, type Lead, RemoteId } from '@gimble/server';
 import type { Outcome } from '@gimble/server/connector';
+import type { VendorDeal } from '../vendor/deal.js';
 import type { Organization } from '../vendor/organization.js';
 import type { Person } from '../vendor/person.js';
 import type { VendorLead } from '../vendor/lead.js';
@@ -15,10 +17,12 @@ import { entry, filled, invalid, joinParts, type Part, readCustom, remoteIdOf, t
 import { v2Instant } from './time.js';
 import { moneySent, writeValue } from './values.js';
 
-/** The person and the organization a lead links to, when it links to them and they were found. */
+/** The person, the organization and the deal a lead links to, when it links to them and they were found. */
 export interface Linked {
   readonly person?: Person | undefined;
   readonly organization?: Organization | undefined;
+  /** The deal the lead became. */
+  readonly deal?: VendorDeal | undefined;
 }
 
 /** A lead id is a UUID. */
@@ -63,19 +67,23 @@ function personPart(person: Person | undefined, view: View) {
   };
 }
 
-/** What a converted lead says it became: the deal, and the person and organization the deal kept. */
-function convertedPart(lead: VendorLead) {
+/**
+ * What a converted lead says it became: the deal, and the person and organization the deal kept. The deal is made when
+ * the lead is converted (seen in an account on 2026-12-28).
+ */
+function convertedPart(lead: VendorLead, made: VendorDeal | undefined) {
   const deal = remoteIdOf(lead.deal_id);
   if (deal === undefined) return { converted: false };
   return {
     converted: true,
+    ...entry('convertedAt', v2Instant(made?.add_time)),
     convertedDealId: deal,
     ...entry('convertedContactId', remoteIdOf(lead.person_id)),
     ...entry('convertedCompanyId', remoteIdOf(lead.organization_id)),
   };
 }
 
-export function leadOf(lead: VendorLead, { person, organization }: Linked, view: View): Lead {
+export function leadOf(lead: VendorLead, { person, organization, deal }: Linked, view: View): Lead {
   const { personName, ...fromPerson } = personPart(person, view);
   return {
     id: RemoteId.parse(lead.id),
@@ -86,7 +94,9 @@ export function leadOf(lead: VendorLead, { person, organization }: Linked, view:
     ...fromPerson,
     ...entry('ownerId', remoteIdOf(lead.owner_id)),
     ...entry('companyName', filled(organization?.name)),
-    ...convertedPart(lead),
+    ...entry('website', filled(organization?.website)),
+    ...entry('source', filled(lead.origin)),
+    ...convertedPart(lead, deal),
     status: lead.is_archived === true ? 'archived' : 'active',
   };
 }

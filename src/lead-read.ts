@@ -1,7 +1,7 @@
-// The reads of leads: a lead, and the persons and organizations it links to. Written from:
+// The reads of leads: a lead, and the persons, organizations and deals it links to. Written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /leads/{id}: id "in the UUID format")
-// https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /persons and /organizations: ids "comma separated
-// array of up to 100 entity ids")
+// https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /persons, /organizations and /deals: ids "comma
+// separated array of up to 100 entity ids")
 import type { Lead } from '@gimble/server';
 import { type CallContext, fail, type Outcome } from '@gimble/server/connector';
 import type { z } from 'zod';
@@ -10,6 +10,7 @@ import { leadIdPattern, leadOf, type Linked } from './map/lead.js';
 import type { View } from './map/record.js';
 import { pageOf, request } from './records.js';
 import { v1Request } from './v1.js';
+import { VendorDeal } from './vendor/deal.js';
 import { OneLead, type VendorLead } from './vendor/lead.js';
 import { Organization } from './vendor/organization.js';
 import { Person } from './vendor/person.js';
@@ -19,6 +20,7 @@ export const maxLeads = 100;
 
 const persons = { path: 'persons', page: pageOf(Person) };
 const organizations = { path: 'organizations', page: pageOf(Organization) };
+const deals = { path: 'deals', page: pageOf(VendorDeal) };
 
 type Id = number | null | undefined;
 
@@ -38,15 +40,18 @@ async function byIds<Raw extends { readonly id: number }>(
   return { ok: true, value: new Map((got.value.value.data ?? []).map((record) => [record.id, record])) };
 }
 
-/** The persons and organizations the leads link to, read in one call each, as a lookup by lead. */
+/** The persons, organizations and deals the leads link to, read in one call each, as a lookup by lead. */
 async function linksOf(ctx: CallContext, leads: readonly VendorLead[]): Promise<Outcome<(lead: VendorLead) => Linked>> {
   const linkedPersons = await byIds(ctx, persons, idsOf(leads.map(({ person_id: id }) => id)));
   if (!linkedPersons.ok) return linkedPersons;
   const linkedOrganizations = await byIds(ctx, organizations, idsOf(leads.map(({ organization_id: id }) => id)));
   if (!linkedOrganizations.ok) return linkedOrganizations;
+  const linkedDeals = await byIds(ctx, deals, idsOf(leads.map(({ deal_id: id }) => id)));
+  if (!linkedDeals.ok) return linkedDeals;
   const linked = (lead: VendorLead) => ({
     person: at(linkedPersons.value, lead.person_id),
     organization: at(linkedOrganizations.value, lead.organization_id),
+    deal: at(linkedDeals.value, lead.deal_id),
   });
   return { ok: true, value: linked };
 }

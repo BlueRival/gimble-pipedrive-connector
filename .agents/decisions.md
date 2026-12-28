@@ -36,8 +36,10 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     `companyName` from the linked organization (fetched in one batch per page with the `ids` filter); a title that is
     empty falls back to the person's name, then to the lead id. `title` from the person's `job_title`. `ownerId` from
     `owner_id`. `converted` and `convertedDealId` from the lead's `deal_id`, `convertedContactId` and
-    `convertedCompanyId` from its links once converted. `website`, `source`, `leadStatus` and `convertedAt` are not
-    read. Lists are offset pages, as for notes, of at most 100, with `converted=true` so converted leads are listed too;
+    `convertedCompanyId` from its links once converted. `convertedAt` is the `add_time` of that deal, read in one batch
+    per page: the deal is made when the lead is converted (settled 2026-12-28), and a deal that is gone gives none.
+    `source` from `origin`, as for deals, and `website` from the organization; all three are read only. `leadStatus` is
+    not read: a lead can have several labels, and Pipedrive has no other state for it. Lists are offset pages, as for notes, of at most 100, with `converted=true` so converted leads are listed too;
     `includeArchived` lists `leads/archived` after them through a cursor that starts with `archived:`, as for deals.
     An id that is not a UUID is `not_found` before any call. Create: the connector creates the organization when
     `companyName` is set, then the person, then the lead, titled with the person's name; if a later call fails, the
