@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.14 - 2026-12-28
+
+- The links of a note can be changed after it is made.
+
 ## 0.0.13 - 2026-12-27
 
 - Document how restored records and converted leads are reported, and that changes can arrive out of order.
