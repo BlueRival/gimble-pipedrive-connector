@@ -73,7 +73,8 @@ export const companyFeatures: FeatureOf<'company'> = {
   deletedWindowDays: recentDays,
   fields: {
     name: { ...readWrite, requiredOnCreate: true, clearable: false },
-    domain: unreadable,
+    // Pipedrive has no field for the domain. It is read from the website and written to it.
+    domain: { ...readWrite, writtenThrough: 'website' },
     website: readWrite,
     industry: readWrite,
     description: unreadable,

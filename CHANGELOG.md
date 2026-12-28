@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.19 - 2026-12-28
+
+- Companies have a domain, read from their website and written to it.
+
 ## 0.0.18 - 2026-12-28
 
 - Leads give their source, the website of their company and when they were converted.

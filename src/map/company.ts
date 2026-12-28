@@ -3,7 +3,7 @@
 // address object, "To clear the address, send an empty object")
 import type { Address, Company, CompanyUpdate, JsonObject } from '@gimble/server';
 import { RemoteId } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { domainToWebsite, normalizeDomain, type Outcome } from '@gimble/server/connector';
 import type { Organization } from '../vendor/organization.js';
 import type { UnifiedFields } from './fields.js';
 import {
@@ -37,14 +37,16 @@ export const companyUnified: UnifiedFields = {
 };
 
 export function companyOf(organization: Organization, view: View): Company {
-  const { id, name, website, industry, employee_count: employees, owner_id: owner } = organization;
+  const { id, name, industry, employee_count: employees, owner_id: owner } = organization;
+  const website = filled(organization.website);
   return {
     id: RemoteId.parse(String(id)),
     ...entry('createdAt', v2Instant(organization.add_time)),
     ...entry('updatedAt', v2Instant(organization.update_time)),
     customFields: readCustom(organization, view),
     name: name ?? '',
-    ...entry('website', filled(website)),
+    ...entry('website', website),
+    ...entry('domain', website === undefined ? undefined : normalizeDomain(website) || undefined),
     ...entry('industry', industry === 0 ? undefined : idText(industry)),
     ...entry('employeeCount', employees ?? undefined),
     ...entry('ownerId', remoteIdOf(owner)),
@@ -84,7 +86,10 @@ function addressSent(addresses: readonly Address[] | undefined): Part {
 const emptyCompany = { address: {}, website: '', industry: 0 };
 
 /** The body of a create or an update of an organization. */
-export function organizationSent(changes: CompanyUpdate, _view: View, clear: readonly string[]): Outcome<JsonObject> {
+export function organizationSent(given: CompanyUpdate, _view: View, emptied: readonly string[]): Outcome<JsonObject> {
+  const written = domainToWebsite({ changes: given, clear: emptied });
+  if (!written.ok) return written;
+  const { changes, clear } = written.value;
   const { name, website, employeeCount } = changes;
   const plain = { ...entry('name', name), ...entry('website', website), ...entry('employee_count', employeeCount) };
   return joinParts(clearedSent(companyUnified, clear, emptyCompany), [
