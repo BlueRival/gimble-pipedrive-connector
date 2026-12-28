@@ -64,6 +64,7 @@ const read = {
   lastName: 'Lovelace',
   ownerId: '77',
   companyName: 'Example Co',
+  source: 'API',
   emails: [{ address: 'ada@example.com', kind: 'work', primary: true }],
   phones: [{ number: '+1 555 0100', kind: 'home', primary: true }],
   addresses: [],
@@ -92,7 +93,12 @@ describe('leads: reading', () => {
   });
 
   it('reads a converted lead with the deal it became and the person and organization the deal kept', async () => {
-    const { ctx } = run([one(lead({ deal_id: 701, is_archived: true })), many([person(601)]), many([org(512)])]);
+    const { ctx } = run([
+      one(lead({ deal_id: 701, is_archived: true })),
+      many([person(601)]),
+      many([org(512)]),
+      many([]),
+    ]);
     const got = await leads.get?.(ctx, id(leadId), {});
     expect(got?.ok && got.value).toMatchObject({
       converted: true,

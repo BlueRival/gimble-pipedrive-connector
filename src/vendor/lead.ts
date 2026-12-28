@@ -16,6 +16,8 @@ export const VendorLead = z.looseObject({
   organization_id: id,
   deal_id: id,
   is_archived: z.boolean().nullish(),
+  /** How the lead was made, such as `API` or `WebForms`. */
+  origin: z.string().nullish(),
   /** ISO 8601, such as `2020-10-14T11:30:36.551Z`. */
   add_time: z.string().nullish(),
   update_time: z.string().nullish(),

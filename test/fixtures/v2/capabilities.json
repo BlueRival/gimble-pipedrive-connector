@@ -325,13 +325,13 @@
             "clearable": true
           },
           "website": {
-            "readable": false,
+            "readable": true,
             "writable": "never",
             "requiredOnCreate": false,
             "clearable": false
           },
           "source": {
-            "readable": false,
+            "readable": true,
             "writable": "never",
             "requiredOnCreate": false,
             "clearable": false
@@ -367,7 +367,7 @@
             "clearable": false
           },
           "convertedAt": {
-            "readable": false,
+            "readable": true,
             "writable": "never",
             "requiredOnCreate": false,
             "clearable": false
