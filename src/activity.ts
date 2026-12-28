@@ -179,14 +179,14 @@ const sharedFields = {
   links: { readable: true, writable: 'always', requiredOnCreate: true, clearable: false },
 } as const;
 
-/** What tasks support. Pipedrive has no priority or status beyond done. */
+/** What tasks support. Pipedrive has no status beyond done. */
 export const taskFeatures: FeatureOf<'task'> = {
   ...shared,
   fields: {
     ...sharedFields,
     due: { ...readWrite, clearable: false },
     done: { ...readWrite, clearable: false },
-    priority: unreadable,
+    priority: readWrite,
     taskStatus: unreadable,
     completedAt: readOnly,
   },
