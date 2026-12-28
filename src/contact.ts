@@ -13,6 +13,7 @@ import {
   phoneDigits,
 } from '@gimble/server/connector';
 import { classify } from './classify.js';
+import { deletedOf, recentDays } from './deleted.js';
 import { readOnly, readWrite } from './features.js';
 import { contactOf, newPersonSent, personSent } from './map/contact.js';
 import { nextOf, recordHandlers, request } from './records.js';
@@ -74,6 +75,7 @@ export const contacts: ObjectHandler<Contact, ContactCreate, ContactUpdate> = {
   create: handlers.create,
   update: (ctx, id, { changes, options }) => handlers.update(ctx, id, { changes, clear: options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: deletedOf({ item: 'person' }),
   search,
 };
 
@@ -88,6 +90,7 @@ export const contactFeatures: FeatureOf<'contact'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays: recentDays,
   fields: {
     name: readOnly,
     firstName: { ...readWrite, clearable: false },

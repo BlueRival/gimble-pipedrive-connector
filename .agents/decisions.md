@@ -104,9 +104,13 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   (`modifiedSince: reliable`; the filter has whole seconds, so the cursor carries the last timestamp and id).
   Leads (v1) filter on their update time too (`updated_since`, sorted by `update_time`), but in offset pages, so
   `modifiedSince` is `best_effort` as for notes. Notes have no documented filter: `modifiedSince: none`.
-- Deletes: deleted records are kept 30 days. Only deals can be listed deleted (`status=deleted`), so only deal
-  declares `listDeleted`; the others learn of deletes from webhooks (M11). `mergedInto` is not available from lists
-  (webhooks carry it). A delete sets `update_time`, for archived deals too (settled 2026-12-24), so the list takes
+- Deletes: deleted records are kept 30 days. Leads cannot be listed deleted; they learn of deletes from webhooks.
+  `mergedInto` is not available from lists (webhooks carry it). Companies, contacts, activities and notes come from
+  `GET /v1/recents`, whose items carry `active_flag` false once deleted or merged away, which the documentation does not
+  say (settled 2026-12-28). `update_time` is the time of the delete. The list is oldest first, leaves out the second of
+  `since_timestamp` itself, and starts no earlier than one month back, so `deletedWindowDays` is 28. A changed record
+  moves to the end, so the next page starts at the last second of the page before, and can repeat its records; an
+  offset is used only while a page stays within one second. Deals use `status=deleted`. A delete sets `update_time`, for archived deals too (settled 2026-12-24), so the list takes
   `updated_since` and gives `update_time` as `deletedAt`, from `deals` and then `deals/archived`.
 - Search: the vendor search endpoints with `exact_match`: persons by email, phone and name; organizations by name; leads
   and deals by title, the unified `name`; users by email with `GET /users/find` (version 1), active ones only. Name matches keep only exact ones, case included. Phone matches are then filtered by

@@ -7,6 +7,7 @@ import type { Call, CallCreate, CallUpdate, JsonObject, ListQuery, Meeting, Meet
 import type { MeetingUpdate, Page, RemoteId, Task, TaskCreate, TaskUpdate } from '@gimble/server';
 import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/server/connector';
 import { classify, messages } from './classify.js';
+import { deletedOf, recentDays } from './deleted.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { type ActivityKind, type Edit, kindOf } from './map/activity.js';
 import { callOf, callSent } from './map/call.js';
@@ -131,6 +132,7 @@ function handlers<Unified extends Readable, Created extends Changes, Changes>(
     create: (ctx, changes) => write(kind, ctx, { changes, clear: [] }),
     update: (ctx, id, { changes, options }) => write(kind, ctx, { id, changes, clear: options.clear ?? [] }),
     delete: (ctx, id) => remove(ctx, kind.objectType, id),
+    listDeleted: deletedOf({ item: 'activity', ofType: (type) => kindOf(type) === kind.objectType }),
   };
 }
 
@@ -163,6 +165,7 @@ const shared = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays: recentDays,
   timePrecision: 'minute',
   maxLinks,
 } as const;

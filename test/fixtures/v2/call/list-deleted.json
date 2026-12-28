@@ -1,0 +1,63 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml, with active_flag as seen in a test account",
+  "operation": "list_deleted",
+  "input": {
+    "since": "2026-02-01T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v1/recents",
+    "query": {
+      "items": "activity",
+      "since_timestamp": "2026-01-31 23:59:59",
+      "start": "0",
+      "limit": "500"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "item": "activity",
+            "id": 802,
+            "data": {
+              "id": 802,
+              "active_flag": false,
+              "add_time": "2026-01-02 03:04:05",
+              "update_time": "2026-02-03 04:05:06",
+              "type": "call",
+              "subject": "Example call"
+            }
+          },
+          {
+            "item": "activity",
+            "id": 852,
+            "data": {
+              "id": 852,
+              "active_flag": true,
+              "add_time": "2026-01-02 03:04:05",
+              "update_time": "2026-02-03 04:05:06",
+              "type": "call",
+              "subject": "Example call"
+            }
+          }
+        ],
+        "additional_data": {
+          "since_timestamp": "2026-01-31 23:59:59",
+          "last_timestamp_on_page": "2026-02-03 04:05:06",
+          "pagination": {
+            "start": 0,
+            "limit": 500,
+            "more_items_in_collection": false
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}
