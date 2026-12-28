@@ -173,6 +173,9 @@ plan's limits in `limitsOverride` to use them.
   probability, and the won and lost stages described above. The default pipeline is the first one in Pipedrive's
   order. An account with more than 500 pipelines or more than 500 stages gets `unsupported`. Pipedrive
   leaves deleted pipelines and stages out of its lists.
+- Deleted companies, contacts, tasks, calls, meetings and notes are listed for 28 days after the delete, each with the
+  time of the delete. A record merged into another is listed as deleted, without the id of the other. A record can
+  appear on two pages. Deleted leads cannot be listed.
 - Tasks, calls and meetings (Pipedrive activities of type `call`, `meeting` and every other type, which reads as a
   task): list, get, create, update and delete. Subject, body (the note), owner, links, the task's due time and done
   state, the call's time and length, and the meeting's start, end, all-day flag, location and attendees can be read

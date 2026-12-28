@@ -11,6 +11,7 @@ import {
   type Outcome,
 } from '@gimble/server/connector';
 import { classify } from './classify.js';
+import { deletedOf, recentDays } from './deleted.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { companyOf, organizationSent } from './map/company.js';
 import { nextOf, recordHandlers, request } from './records.js';
@@ -57,6 +58,7 @@ export const companies: ObjectHandler<Company, CompanyCreate, CompanyUpdate> = {
   create: handlers.create,
   update: (ctx, id, { changes, options }) => handlers.update(ctx, id, { changes, clear: options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: deletedOf({ item: 'organization' }),
   search,
 };
 
@@ -68,6 +70,7 @@ export const companyFeatures: FeatureOf<'company'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays: recentDays,
   fields: {
     name: { ...readWrite, requiredOnCreate: true, clearable: false },
     domain: unreadable,

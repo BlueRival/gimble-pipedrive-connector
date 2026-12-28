@@ -92,6 +92,7 @@
         "customFields": true,
         "optimisticConcurrency": false,
         "deletion": "recoverable",
+        "deletedWindowDays": 28,
         "fields": {
           "name": {
             "readable": true,
@@ -178,7 +179,8 @@
           "create",
           "update",
           "delete",
-          "search"
+          "search",
+          "list_deleted"
         ]
       },
       "contact": {
@@ -192,6 +194,7 @@
         "customFields": true,
         "optimisticConcurrency": false,
         "deletion": "recoverable",
+        "deletedWindowDays": 28,
         "fields": {
           "name": {
             "readable": true,
@@ -266,7 +269,8 @@
           "create",
           "update",
           "delete",
-          "search"
+          "search",
+          "list_deleted"
         ]
       },
       "lead": {
@@ -549,6 +553,7 @@
         "customFields": true,
         "optimisticConcurrency": false,
         "deletion": "recoverable",
+        "deletedWindowDays": 28,
         "timePrecision": "minute",
         "maxLinks": {
           "company": 1,
@@ -629,7 +634,8 @@
           "get",
           "create",
           "update",
-          "delete"
+          "delete",
+          "list_deleted"
         ]
       },
       "call": {
@@ -638,6 +644,7 @@
         "customFields": true,
         "optimisticConcurrency": false,
         "deletion": "recoverable",
+        "deletedWindowDays": 28,
         "timePrecision": "minute",
         "maxLinks": {
           "company": 1,
@@ -718,7 +725,8 @@
           "get",
           "create",
           "update",
-          "delete"
+          "delete",
+          "list_deleted"
         ]
       },
       "meeting": {
@@ -727,6 +735,7 @@
         "customFields": true,
         "optimisticConcurrency": false,
         "deletion": "recoverable",
+        "deletedWindowDays": 28,
         "timePrecision": "minute",
         "maxLinks": {
           "company": 1,
@@ -807,7 +816,8 @@
           "get",
           "create",
           "update",
-          "delete"
+          "delete",
+          "list_deleted"
         ]
       },
       "note": {
@@ -816,6 +826,7 @@
         "customFields": false,
         "optimisticConcurrency": false,
         "deletion": "permanent",
+        "deletedWindowDays": 28,
         "maxLinks": {
           "contact": 1,
           "company": 1,
@@ -866,7 +877,8 @@
           "get",
           "create",
           "update",
-          "delete"
+          "delete",
+          "list_deleted"
         ]
       }
     },

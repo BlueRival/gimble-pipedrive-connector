@@ -11,6 +11,7 @@ import {
   type Outcome,
 } from '@gimble/server/connector';
 import { classify, messages } from './classify.js';
+import { deletedOf, recentDays } from './deleted.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { noteOf, noteSent, noteUpdateSent } from './map/note.js';
 import { entry } from './map/record.js';
@@ -65,6 +66,7 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = {
     return write(ctx, { ...request(ctx, 'note.update', `notes/${id}`), method: 'PUT' }, noteUpdateSent(changes));
   },
   delete: remove,
+  listDeleted: deletedOf({ item: 'note' }),
 };
 
 /** What notes support: a body kept as HTML, one author, and at most one contact, company, deal and lead. */
@@ -75,6 +77,7 @@ export const noteFeatures: FeatureOf<'note'> = {
   customFields: false,
   optimisticConcurrency: false,
   deletion: 'permanent',
+  deletedWindowDays: recentDays,
   maxLinks: {
     contact: 1,
     company: 1,
