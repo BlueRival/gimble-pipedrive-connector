@@ -35,6 +35,7 @@ const linkKeys = { contact: 'person_id', company: 'org_id', deal: 'deal_id' } as
 
 /** The link fields to send. Core keeps the links to at most one of each kind and to the kinds a note takes. */
 function linksSent(links: readonly RecordRef[] | undefined): readonly Part[] {
+  if (links?.length === 0) return [invalid('links', 'A note needs at least one link.')];
   return (links ?? []).map(({ objectType, id }, index): Part => {
     if (objectType === 'lead') return { ok: true, value: { lead_id: id } };
     if (objectType === 'contact' || objectType === 'company' || objectType === 'deal') {
@@ -44,9 +45,17 @@ function linksSent(links: readonly RecordRef[] | undefined): readonly Part[] {
   });
 }
 
-/** The body of a create or an update. Links are written only on create. */
-export function noteSent(changes: NoteCreate | NoteUpdate): Outcome<JsonObject> {
-  return joinParts({}, [
+const unlinked = { person_id: null, org_id: null, deal_id: null, lead_id: null };
+
+/** The body of a create. */
+export const noteSent = (changes: NoteCreate | NoteUpdate): Outcome<JsonObject> => sentOver({}, changes);
+
+/** The body of an update. The links given take the place of all the links of the note. */
+export const noteUpdateSent = (changes: NoteUpdate): Outcome<JsonObject> =>
+  sentOver(changes.links === undefined ? {} : unlinked, changes);
+
+function sentOver(before: JsonObject, changes: NoteCreate | NoteUpdate): Outcome<JsonObject> {
+  return joinParts(before, [
     { ok: true, value: bodySent('content', changes.body) },
     idPart('ownerId', 'user_id', changes.ownerId),
     ...linksSent(changes.links),

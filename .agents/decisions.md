@@ -94,8 +94,10 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     end and can push another past the offset). Inactive notes (`active_flag` false) are left out of lists and a get of
     one is `not_found`. `content` is HTML: `body` is sent and read as for HubSpot, and
     `bodyHtml` is read only. `user_id` is `ownerId`; there is no subject.
-    `person_id`, `org_id`, `deal_id` and `lead_id` are `links`, at most one of each, written only on create because
-    clearing one with `null` is undocumented. An update is a `PUT` of the given fields, without a read first. No custom
+    `person_id`, `org_id`, `deal_id` and `lead_id` are `links`, at most one of each. An update that gives
+    links sends all four, `null` for the kinds left out (`null` takes one off, seen on 2026-12-28). A note without any
+    is refused by the vendor ("Note must be associated with at least one"), so `links` cannot be emptied. An update is a
+    `PUT` of the given fields, without a read first. No custom
     fields; `fields.list` is empty. A delete is `permanent`.
   - email: not declared (the mailbox API is unsettled).
 - Sync: version 2 lists take `updated_since`, sorted by update time ascending, cursor pages of up to 500
