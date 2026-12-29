@@ -1,5 +1,5 @@
-import { Instant } from '@gimble/server';
-import type { HttpClient } from '@gimble/server/connector';
+import { Instant } from '@gimble/core';
+import type { HttpClient } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { calls, meetings, tasks } from '../../src/activity.js';
 import { companies } from '../../src/company.js';

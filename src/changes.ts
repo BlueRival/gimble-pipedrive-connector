@@ -3,7 +3,7 @@
 // event_object, name, http_auth_user, http_auth_password, version; DELETE /webhooks/{id})
 // https://pipedrive.readme.io/docs/guide-for-webhooks-v2 (a webhook is about one object or all; at most 40 for each
 // user; one that fails for 3 days is deleted)
-import type { ChangeKind } from '@gimble/server';
+import type { ChangeKind } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -12,7 +12,7 @@ import {
   sameSecret,
   type StartInput,
   type WatchChanges,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { changesOf, entitiesOf } from './map/event.js';
 import { v1Request } from './v1.js';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { changes } from '../../src/changes.js';
-import { fail, type HttpClient } from '@gimble/server/connector';
+import { fail, type HttpClient } from '@gimble/core/connector';
 import { callContext, fakeHttp } from './http.js';
 
 const address = 'https://app.example.com/changes?watch=w-1';

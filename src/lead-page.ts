@@ -2,8 +2,8 @@
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /leads: "not archived leads", start, limit, sort
 // "field_name_1 ASC", updated_since, person_id, converted "When set to true, also returns converted leads"; GET
 // /leads/archived: the same parameters)
-import type { Lead, ListQuery, Page } from '@gimble/server';
-import type { CallContext, Outcome } from '@gimble/server/connector';
+import type { Lead, ListQuery, Page } from '@gimble/core';
+import type { CallContext, Outcome } from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { leadsOf, maxLeads } from './lead-read.js';
 import { entry, type View } from './map/record.js';

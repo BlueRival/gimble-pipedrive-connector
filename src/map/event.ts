@@ -1,7 +1,7 @@
 // What a Pipedrive webhook says has changed, written from:
 // https://pipedrive.readme.io/docs/guide-for-webhooks-v2 (supported object types, actions, merged_to_id)
-import type { ObjectType } from '@gimble/server';
-import type { VendorChange } from '@gimble/server/connector';
+import type { ObjectType } from '@gimble/core';
+import type { VendorChange } from '@gimble/core/connector';
 import type { VendorEvent } from '../vendor/event.js';
 import { kindOf } from './activity.js';
 import { entry } from './record.js';

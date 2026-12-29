@@ -1,7 +1,7 @@
 // Users can only be read. Written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users: every user in one answer; GET /users/{id};
 // GET /users/find: with search_by_email, "the term will only be matched against email addresses")
-import type { ListQuery, Page, RemoteId, SearchQuery, User } from '@gimble/server';
+import type { ListQuery, Page, RemoteId, SearchQuery, User } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -10,7 +10,7 @@ import {
   normalizeEmail,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { v1 } from './api.js';
 import { classify, messages } from './classify.js';
 import { readOnly } from './features.js';

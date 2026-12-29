@@ -1,8 +1,8 @@
 // The facts about Pipedrive that do not depend on the options, from:
 // https://pipedrive.readme.io/docs/marketplace-oauth-authorization (one company per grant, the refresh token)
 // https://pipedrive.readme.io/docs/core-api-concepts-rate-limiting (burst limits per token, per 2 seconds)
-import { ConnectorId } from '@gimble/server';
-import type { ConnectorManifest } from '@gimble/server/connector';
+import { ConnectorId } from '@gimble/core';
+import type { ConnectorManifest } from '@gimble/core/connector';
 
 /**
  * The docs count over 2 seconds. A sandbox refused 20 requests every 2 seconds and took 20 every 2.5 (2026-12-24),

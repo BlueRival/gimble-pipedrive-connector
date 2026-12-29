@@ -1,7 +1,7 @@
 // The search of leads by email or phone. Pipedrive keeps both on the person of a lead, and its search of leads covers
 // neither, so this finds the persons first and then lists the leads of each.
-import type { Lead, Page, SearchQuery } from '@gimble/server';
-import type { CallContext, Outcome } from '@gimble/server/connector';
+import type { Lead, Page, SearchQuery } from '@gimble/core';
+import type { CallContext, Outcome } from '@gimble/core/connector';
 import { bothLists, type PageOf } from './archive.js';
 import { leadPage } from './lead-page.js';
 import { entry } from './map/record.js';

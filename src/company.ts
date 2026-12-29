@@ -1,7 +1,7 @@
 // The company handlers: Pipedrive organizations. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizations/search: "only full exact matches",
 // "not case sensitive", limit up to 100)
-import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from '@gimble/server';
+import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -9,7 +9,7 @@ import {
   normalizeName,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { deletedOf, recentDays } from './deleted.js';
 import { readOnly, readWrite, unreadable } from './features.js';

@@ -28,7 +28,7 @@ There are two ways to link Pipedrive accounts:
 ### 1. Install
 
 ```sh
-npm install @gimble/server @gimble/pipedrive
+npm install @gimble/core @gimble/pipedrive
 ```
 
 ### 2a. Copy an API token, for your own account
@@ -81,14 +81,14 @@ The `:read` scope in place of a `:full` one allows reading only.
 
 ### 4. Link an account
 
-The code of a link is the same for every CRM. The [functions of `@gimble/server`](https://github.com/BlueRival/gimble#functions)
+The code of a link is the same for every CRM. The [functions of `@gimble/core`](https://github.com/BlueRival/gimble#functions)
 say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
 steps for you; its return address is `<publicUrl>/callback`.
 
 With an app:
 
 ```js
-import { connect, continueSetup, startSetup } from '@gimble/server';
+import { connect, continueSetup, startSetup } from '@gimble/core';
 import { pipedrive } from '@gimble/pipedrive';
 
 const options = { clientId: '...', clientSecret: '...' };
@@ -112,7 +112,7 @@ const opened = await connect({ connector: pipedrive, options, connection, update
 With an API token, setup shows a form with one field:
 
 ```js
-import { connect, continueSetup, startSetup } from '@gimble/server';
+import { connect, continueSetup, startSetup } from '@gimble/core';
 import { pipedrive } from '@gimble/pipedrive';
 
 const options = {};

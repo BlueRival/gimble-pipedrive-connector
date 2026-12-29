@@ -9,8 +9,8 @@ import {
   LocalDate,
   type Money,
   RemoteId,
-} from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+} from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { VendorDeal } from '../vendor/deal.js';
 import type { UnifiedFields } from './fields.js';
 import {

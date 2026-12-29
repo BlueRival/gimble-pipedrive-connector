@@ -1,5 +1,5 @@
-import { type FieldDefinition } from '@gimble/server';
-import { TenantSettings } from '@gimble/server/connector';
+import { type FieldDefinition } from '@gimble/core';
+import { TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { definitionOf } from '../../src/map/fields.js';
 import { taskOf, taskSent, taskUnified } from '../../src/map/task.js';
