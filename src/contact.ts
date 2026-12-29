@@ -1,8 +1,8 @@
 // The contact handlers: Pipedrive persons. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (contact sync for birthday, job_title and
 // postal_address)
-import type { Contact, ContactCreate, ContactUpdate, Page, SearchQuery } from '@gimble/server';
-import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/server/connector';
+import type { Contact, ContactCreate, ContactUpdate, Page, SearchQuery } from '@gimble/core';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/core/connector';
 import { deletedOf, recentDays } from './deleted.js';
 import { readOnly, readWrite } from './features.js';
 import { contactOf, newPersonSent, personSent } from './map/contact.js';

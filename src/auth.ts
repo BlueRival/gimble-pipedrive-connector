@@ -3,7 +3,7 @@
 // https://pipedrive.readme.io/docs/core-api-concepts-authentication (the x-api-token header)
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users/me: company id and name)
 // https://pipedrive.readme.io/docs/app-uninstallation (revoke: the refresh token ends the installation)
-import { Instant } from '@gimble/server';
+import { Instant } from '@gimble/core';
 import {
   type AuthContext,
   type ConnectorAuth,
@@ -12,7 +12,7 @@ import {
   type HttpRequest,
   type Outcome,
   SignedIn,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { AUTHORIZE_URL, REVOKE_URL, TOKEN_URL, v1 } from './api.js';
 import { classify } from './classify.js';
 import type { Options } from './options.js';

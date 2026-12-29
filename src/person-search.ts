@@ -1,8 +1,8 @@
 // The search of persons, for contacts and for the leads of a person. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /persons/search: fields email, phone and name,
 // exact_match "not case sensitive", limit up to 100, cursor)
-import type { SearchQuery } from '@gimble/server';
-import { type CallContext, normalizeEmail, normalizeName, phoneDigits } from '@gimble/server/connector';
+import type { SearchQuery } from '@gimble/core';
+import { type CallContext, normalizeEmail, normalizeName, phoneDigits } from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { nextOf, request } from './records.js';
 import { type FoundPerson, PersonSearch } from './vendor/person.js';

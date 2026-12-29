@@ -3,8 +3,8 @@
 // /deals/archived: "all archived deals", the same query parameters; status "deleted": "deals that have been deleted
 // up to 30 days ago"; GET /deals/search: "only full exact matches", "not case sensitive", limit up to 100)
 // The docs do not say whether a delete changes `update_time`, so every deleted deal is listed, without `deletedAt`.
-import { DeletedRecord, RemoteId, type Deal, type DealCreate, type DealUpdate, type ListQuery } from '@gimble/server';
-import type { Page, SearchQuery } from '@gimble/server';
+import { DeletedRecord, RemoteId, type Deal, type DealCreate, type DealUpdate, type ListQuery } from '@gimble/core';
+import type { Page, SearchQuery } from '@gimble/core';
 import {
   type CallContext,
   type DeletedQuery,
@@ -13,7 +13,7 @@ import {
   normalizeName,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { z } from 'zod';
 import { classify } from './classify.js';
 import { readOnly, readWrite } from './features.js';

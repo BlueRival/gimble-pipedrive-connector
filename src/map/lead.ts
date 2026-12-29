@@ -5,8 +5,8 @@
 // which for money is the amount under the field code and the currency under `<code>_currency`). An account showed the
 // rest on 2026-12-24: it takes the amount and the currency only together, and gives the choices of a `set` field as
 // "47,48".
-import { type CustomFieldChange, type CustomFieldWrite, type JsonObject, type Lead, RemoteId } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { type CustomFieldChange, type CustomFieldWrite, type JsonObject, type Lead, RemoteId } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { VendorDeal } from '../vendor/deal.js';
 import type { Organization } from '../vendor/organization.js';
 import type { Person } from '../vendor/person.js';

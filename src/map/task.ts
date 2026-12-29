@@ -2,8 +2,8 @@
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST, PATCH /activities: due_date, due_time, done,
 // marked_as_done_time, priority: "Mappable to a specific string using activityFields API"; GET /activityFields)
 // Seen in an account on 2026-12-28: the options of `priority` are High, Medium and Low, and null takes it off.
-import { type Due, type JsonObject, LocalDate, type Task, type TaskUpdate } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { type Due, type JsonObject, LocalDate, type Task, type TaskUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { VendorActivity } from '../vendor/activity.js';
 import { activityCleared, activitySent, activityUnified, baseOf, type Edit } from './activity.js';
 import { instantAt, momentOf, momentSent } from './activity.js';

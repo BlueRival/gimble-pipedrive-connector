@@ -1,7 +1,7 @@
 // What an account supports, written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /pipelines: is_deal_probability_enabled)
 // Pipedrive refuses a probability with ERR_DEAL_PROBABILITY_NOT_ENABLED_ON_PIPELINE (seen on 2026-12-23).
-import type { CallContext, ObjectFeatures, Outcome } from '@gimble/server/connector';
+import type { CallContext, ObjectFeatures, Outcome } from '@gimble/core/connector';
 import { readOnly } from './features.js';
 import { readAll } from './pipeline.js';
 import { PipelineList } from './vendor/pipeline.js';

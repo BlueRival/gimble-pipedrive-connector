@@ -4,8 +4,8 @@
 // Seen in an account on 2026-12-28: the list holds deleted records too, with `active_flag` false, and `update_time` is
 // the moment of the delete. It leaves out the second of `since_timestamp` itself, and reaches one month back. A record
 // merged into another is listed as deleted, without the other's id.
-import { DeletedRecord, type Page, RemoteId } from '@gimble/server';
-import type { CallContext, DeletedQuery, Outcome } from '@gimble/server/connector';
+import { DeletedRecord, type Page, RemoteId } from '@gimble/core';
+import type { CallContext, DeletedQuery, Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { classify } from './classify.js';
 import { entry } from './map/record.js';

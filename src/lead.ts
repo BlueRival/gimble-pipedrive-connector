@@ -1,8 +1,8 @@
 // The lead handlers. Leads are only in version 1, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (DELETE /leads/{id})
 // The docs do not say whether a deleted lead can be brought back, so deletion is declared permanent.
-import type { Lead, ListQuery, Page } from '@gimble/server';
-import { type CallContext, fail, type FeatureOf, type LeadHandler, type Outcome } from '@gimble/server/connector';
+import type { Lead, ListQuery, Page } from '@gimble/core';
+import { type CallContext, fail, type FeatureOf, type LeadHandler, type Outcome } from '@gimble/core/connector';
 import { bothLists, type PageOf } from './archive.js';
 import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';

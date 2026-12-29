@@ -10,8 +10,8 @@ import {
   LocalDate,
   type PhoneNumber,
   RemoteId,
-} from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+} from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { ContactPoint, Person } from '../vendor/person.js';
 import type { UnifiedFields } from './fields.js';
 import {

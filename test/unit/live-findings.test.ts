@@ -1,6 +1,6 @@
 // What the first live run against a Pipedrive sandbox showed on 2026-12-23, one test for each answer.
-import { DealUpdate, MeetingUpdate, RemoteId } from '@gimble/server';
-import { Credentials, TenantSettings } from '@gimble/server/connector';
+import { DealUpdate, MeetingUpdate, RemoteId } from '@gimble/core';
+import { Credentials, TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { meetings } from '../../src/activity.js';
 import { v1, v2 } from '../../src/api.js';
