@@ -56,6 +56,24 @@
             ],
             "is_custom_field": false,
             "is_optional_response_field": false
+          },
+          {
+            "field_name": "Outcome",
+            "field_code": "outcome",
+            "field_type": "enum",
+            "options": [
+              {
+                "id": 32,
+                "label": "Connected"
+              },
+              {
+                "id": 34,
+                "label": "No answer"
+              }
+            ],
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
           }
         ],
         "additional_data": {
@@ -105,6 +123,28 @@
       "custom": false,
       "required": false,
       "readOnly": true
+    },
+    {
+      "objectType": "call",
+      "key": "outcome",
+      "label": "Outcome",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "32",
+          "label": "Connected",
+          "active": true
+        },
+        {
+          "key": "34",
+          "label": "No answer",
+          "active": true
+        }
+      ],
+      "unifiedField": "outcome"
     }
   ]
 }

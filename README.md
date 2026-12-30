@@ -182,7 +182,7 @@ replaces all of these, so pass every limit of your plan.
   appear on two pages. Deleted leads cannot be listed.
 - Tasks, calls and meetings (Pipedrive activities of type `call`, `meeting` and every other type, which reads as a
   task): list, get, create, update and delete. Subject, body (the note), owner, links, the task's due time, priority and done
-  state, the call's time and length, and the meeting's start, end, all-day flag, location and attendees can be read
+  state, the call's time, length and outcome, and the meeting's start, end, all-day flag, location and attendees can be read
   and written; a task's completion time is read only. A task's priority goes by
   Pipedrive's options High, Medium (the normal one) and Low. An activity links at most one company, one deal and one lead,
   and any number of contacts. Times and lengths are whole minutes. An all-day meeting lasts one day. Lists hold only
