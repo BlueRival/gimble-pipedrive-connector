@@ -8,16 +8,17 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   endpoints, search and lead conversion. Version 1 (`/api/v1/...`) only where version 2 has no endpoint: leads, notes,
   users, activity types. The vendor ended support for the version 1 endpoints that version 2 replaces on 2026-08-01,
   so the connector never calls those.
-- Auth: two grant kinds.
-  - `authorization_code`: authorize at `oauth.pipedrive.com`, tokens at `oauth.pipedrive.com/oauth/token` with
+- Sign-in: two methods. A connector with a client id and secret offers both, and without them only `key`.
+  - `oauth`: Pipedrive sends `state` back to the return address, and `error=user_denied` when the person refuses (its
+    OAuth page, read on 2026-12-30). Authorize at `oauth.pipedrive.com`, tokens at `oauth.pipedrive.com/oauth/token` with
     the client id and secret as HTTP basic auth and a form body. Access tokens last 60 minutes. The refresh token
-    keeps its value and expires after 60 days without use, so `refreshTokenRotation: 'none'`; a grant unused for 60
+    keeps its value and expires after 60 days without use, so a grant unused for 60
     days needs the install flow again (`auth_required`). `pkce: true`: the docs do not mention
     it, but a sign-in with a challenge was refused without its answer and taken with it (2026-12-26).
     `revoke` sends the refresh token to `oauth.pipedrive.com/oauth/revoke`, which also uninstalls the app there.
-  - `api_key`: a user's personal API token in the `x-api-token` header. One per user; making a new one breaks the
-    old. `verifyApiKey` calls the current-user endpoint.
-- Tenancy: `one_per_grant`, one company account per grant. `tenant.tenantId` is the numeric company id from the
+  - `key`: a user's personal API token in the `x-api-token` header. One per user; making a new one breaks the
+    old. The sign-in calls the current-user endpoint.
+- One company account per sign-in. `tenant.tenantId` is the numeric company id from the
   current-user endpoint. The token response's `api_domain` (the company's own host) is stored in
   `credentials.attributes.apiDomain` and is `apiBase`. For an API key `apiBase` is `https://api.pipedrive.com`.
   `TenantSettings` come from the current user (`default_currency`, `timezone_name`); company-level values are
@@ -146,7 +147,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   contact; `time`, `timerange`, `daterange`, `address` unknown.
 - Limits: the daily budget is counted in cost units per call, which the limiter does not count, so there is no
   `daily_quota` rule; the budget shows up as `quota_exhausted` errors. Burst rules per grant, the lowest plan's values
-  by default (hosts on higher plans override): 80 requests for OAuth, 20 for an API key, and always 10 for the
+  by default (the option `limits` replaces them): 80 requests for OAuth, 20 for an API key, and always 10 for the
   `<object>.search` operations. The docs count them over 2 seconds; a sandbox refused 20 every 2 seconds and took 20
   every 2.5, so the rules use 2.5 seconds. The API key rule is 18, because a sign-in with the key makes requests that
   core does not count. A burst `429` has `retry-after: 2`. Quota readings from the rate limit headers.
@@ -174,7 +175,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - Unsettled: how a daily budget `429` differs from a burst `429`; the mailbox API for email; that the type keys
   `task`, `call` and `meeting` exist in every account; whether a lead's title should follow a name change.
 
-- Changes: proof `watch`, with version 2 webhooks and basic auth, whose password is the secret of the watch. One webhook
+- Webhooks are for version 2 of gimble (https://github.com/BlueRival/gimble/issues/80). The connector read them until
+  0.0.21, whose `src/changes.ts` and `src/map/event.ts` hold the working code. How it worked: version 2 webhooks and basic auth, whose password is the secret of the watch. One webhook
   for each entity: tasks, calls and meetings share `activity`, and pipelines need `pipeline` and `stage`. A stage that
   changes is an update of its pipeline. An activity whose type becomes another kind is `deleted` as the old kind and
   `created` as the new one. A delete with `merged_to_id` is `merged`.

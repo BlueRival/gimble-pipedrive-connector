@@ -1,6 +1,6 @@
 {
   "source": "https://pipedrive.readme.io/docs/marketplace-oauth-authorization",
-  "callbackParams": {
+  "returned": {
     "code": "code-1"
   },
   "responses": [

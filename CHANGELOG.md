@@ -1,5 +1,12 @@
 # Change log
 
+## 0.0.22 - 2026-12-30
+
+- Breaking: `Pipedrive` replaces the earlier exports, and needs `@gimble/core` 0.0.208 or later.
+- Breaking: reports of changes are gone until version 2 of gimble.
+- Added: the `limits` option.
+- Fixed: the `timeoutMs` option.
+
 ## 0.0.21 - 2026-12-29
 
 - README: the section "Status" is gone.
