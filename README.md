@@ -205,3 +205,10 @@ These are taken from the documentation, and no call to the CRM has confirmed the
   without it refuses them.
 
 Home page: https://bluerival.com/oss/gimble/crms#pipedrive
+
+## License
+
+Apache License 2.0. If you need a different license, write to oss@bluerival.com and we will discuss the details.
+
+See [LICENSE](https://github.com/BlueRival/gimble-pipedrive-connector/blob/main/LICENSE) and [NOTICE](https://github.com/BlueRival/gimble-pipedrive-connector/blob/main/NOTICE). Versions up to 0.0.23 keep the MIT license
+they were released under.
