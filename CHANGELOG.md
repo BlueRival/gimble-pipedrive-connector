@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.23 - 2026-12-30
+
+- Calls: the outcome can be read, written and cleared.
+
 ## 0.0.22 - 2026-12-30
 
 - Breaking: `Pipedrive` replaces the earlier exports, and needs `@gimble/core` 0.0.208 or later.
