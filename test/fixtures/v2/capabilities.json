@@ -710,10 +710,10 @@
             "clearable": false
           },
           "outcome": {
-            "readable": false,
-            "writable": "never",
+            "readable": true,
+            "writable": "always",
             "requiredOnCreate": false,
-            "clearable": false
+            "clearable": true
           },
           "phone": {
             "readable": false,

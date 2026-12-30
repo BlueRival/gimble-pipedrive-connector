@@ -192,7 +192,7 @@ export const taskFeatures: FeatureOf<'task'> = {
   },
 };
 
-/** What calls support. Pipedrive keeps no direction, outcome or phone number of a call. */
+/** What calls support. Pipedrive keeps no direction or phone number of a call. */
 export const callFeatures: FeatureOf<'call'> = {
   ...shared,
   fields: {
@@ -200,7 +200,7 @@ export const callFeatures: FeatureOf<'call'> = {
     at: { ...readWrite, requiredOnCreate: true, clearable: false },
     durationSeconds: readWrite,
     direction: unreadable,
-    outcome: unreadable,
+    outcome: readWrite,
     phone: unreadable,
   },
 };

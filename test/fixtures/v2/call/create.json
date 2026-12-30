@@ -18,7 +18,8 @@
         "type": "enum",
         "value": "1"
       }
-    }
+    },
+    "outcome": "32"
   },
   "request": {
     "method": "POST",
@@ -37,7 +38,8 @@
       "duration": "0:15",
       "custom_fields": {
         "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1
-      }
+      },
+      "outcome": 32
     }
   },
   "responses": [
@@ -78,7 +80,8 @@
           "note": "Ask about the renewal",
           "custom_fields": {
             "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1
-          }
+          },
+          "outcome": 32
         }
       }
     }

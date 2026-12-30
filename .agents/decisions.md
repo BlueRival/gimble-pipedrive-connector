@@ -93,7 +93,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     id of an option of the field `priority`: the options labelled High, Medium and Low are `high`, `normal` and `low`,
     whatever their ids. An option with another label reads as none, and a write of a priority without its option is
     `validation_failed`; `null` takes it off (settled 2026-12-28). Call: `at` from the due date
-    and time, `durationSeconds` from `duration`. Meeting: `endAt` is the start plus `duration`; with no due time the
+    and time, `durationSeconds` from `duration`, `outcome` the id of an option of the field `outcome`, which belongs to the
+    account; null takes it off (settled 2026-12-30). Meeting: `endAt` is the start plus `duration`; with no due time the
     meeting is all day and lasts one day, so a longer all-day meeting is `validation_failed`. A change to only one of
     `startAt`, `endAt` and `allDay` keeps the others from the current activity. `location` is the address `value`.
     Attendees are read with `include_fields=attendees`: `person_id` is a contact, `user_id` a user; `accepted`,
