@@ -1,6 +1,7 @@
-const { connect } = require('@gimble/core');
-const { pipedrive: connector } = require('@gimble/pipedrive');
+const { createCore } = require('@gimble/core');
+const { Pipedrive } = require('@gimble/pipedrive');
 
-if (typeof connector.configure !== 'function') throw new Error('The connector has no configure function.');
-if (typeof connect !== 'function') throw new Error('The core has no connect function.');
+if (new Pipedrive({ clientId: 'client-1', clientSecret: 'secret-1' }).name !== 'pipedrive')
+  throw new Error('The connector has no name.');
+if (typeof createCore !== 'function') throw new Error('The core has no createCore function.');
 console.log('Loaded with require.');

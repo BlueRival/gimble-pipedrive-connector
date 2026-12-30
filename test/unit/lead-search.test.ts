@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type CallContext, type HttpClient, TenantSettings } from '@gimble/core/connector';
 import { leads, leadFeatures } from '../../src/lead.js';
-import { manifest } from '../../src/manifest.js';
+import { limits } from '../../src/profile.js';
 import { callContext, fakeHttp } from './http.js';
 
 const first = 'adf21080-0e10-11eb-879b-05d71fb426ec';
@@ -45,7 +45,7 @@ describe('leads: search', () => {
   });
 
   it('counts a lead search against the lower search limit', () => {
-    const rule = manifest.limits.find(({ operations }) => operations?.includes('lead.search'));
+    const rule = limits.find(({ operations }) => operations?.includes('lead.search'));
     expect(rule).toMatchObject({ limit: 10, windowMs: 2500 });
   });
 

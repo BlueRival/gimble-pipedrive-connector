@@ -8,7 +8,7 @@ import { classify } from '../../src/classify.js';
 import { companies } from '../../src/company.js';
 import { contacts } from '../../src/contact.js';
 import { dealFeatures, deals } from '../../src/deal.js';
-import { pipedrive } from '../../src/index.js';
+import { Pipedrive } from '../../src/index.js';
 import { callSent } from '../../src/map/call.js';
 import { companyOf, organizationSent } from '../../src/map/company.js';
 import { dealSent } from '../../src/map/deal.js';
@@ -201,7 +201,7 @@ describe('narrow', () => {
   };
 
   it('lets a probability be written when a pipeline has it turned on', async () => {
-    expect(pipedrive.configure({}).versions['v2']?.narrow).toBe(narrow);
+    expect(new Pipedrive().versions.v2.narrow).toBe(narrow);
     expect(await probability([page([pipeline(false), pipeline(true)])])).toBe('always');
   });
 

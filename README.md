@@ -10,7 +10,7 @@
 
 **The Pipedrive connector of [gimble](https://github.com/BlueRival/gimble), which puts one interface in front of many CRM systems.**
 
-[Documentation](https://bluerival.com/oss/gimble/pipedrive) &middot; [Change log](https://github.com/BlueRival/gimble-pipedrive-connector/blob/main/CHANGELOG.md)
+[Documentation](https://bluerival.com/oss/gimble/crms#pipedrive) &middot; [Change log](https://github.com/BlueRival/gimble-pipedrive-connector/blob/main/CHANGELOG.md)
 
 <br clear="right">
 
@@ -24,7 +24,7 @@ There are two ways to link Pipedrive accounts:
 ### 1. Install
 
 ```sh
-npm install @gimble/core @gimble/pipedrive
+npm install @gimble/core @gimble/pipedrive @gimble/express @gimble/storage-postgres
 ```
 
 ### 2a. Copy an API token, for your own account
@@ -45,7 +45,8 @@ You need a developer sandbox account, which is free.
 1. In the sandbox, click your profile name at the top right and choose **Developer Hub**.
 2. Click **Create an app**, then **Create private app**. The type cannot be changed later. A private app is installed through
    its link; a public one is listed on the Marketplace.
-3. On **Basic info**, enter a name and your return address as the **Callback URL**. An app has one address. Click **Save**.
+3. On **Basic info**, enter a name. As the **Callback URL**, enter the `publicUrl` of your transport, then `/pipedrive/return`, such as
+   `https://app.example.com/api/crm/pipedrive/return`. An app has one address. Click **Save**.
 4. On **OAuth & access scopes**, select the scopes below, and copy the client id and the client secret.
 5. Click **Change to live** when customers may install it.
 
@@ -62,77 +63,81 @@ The scopes are set in the Developer Hub, not by the connector. For everything th
 | `leads:full`      | Leads.                          |
 | `activities:full` | Tasks, calls and meetings.      |
 | `search:read`     | Search.                         |
-| `webhooks:full`   | Receiving changes.              |
 
 The `:read` scope in place of a `:full` one allows reading only.
 
 ### 3. Options
 
-| Option           | Required    | What it is                                                                                      |
-| ---------------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| `clientId`       | with an app | The client id of the app. Leave it out to link with an API token.                               |
-| `clientSecret`   | with an app | The client secret of the app.                                                                   |
-| `defaultVersion` | no          | The version of the vendor's API for new connections. There is one so far, which is the default. |
-| `timeoutMs`      | no          | How long a request may take, in milliseconds. The default is 30,000.                            |
+`new Pipedrive(options)` takes these.
 
-### 4. Link an account
+| Option           | Required    | What it is                                                                                     |
+| ---------------- | ----------- | ---------------------------------------------------------------------------------------------- |
+| `clientId`       | with an app | The client id of the app. With it and the secret, people can sign in through the browser.      |
+| `clientSecret`   | with an app | The client secret of the app.                                                                  |
+| `defaultVersion` | no          | The version of Pipedrive's API for new connections. There is one so far, which is the default. |
+| `limits`         | no          | The request limits, in place of the ones under [Request limits](#request-limits).              |
+| `timeoutMs`      | no          | How long one try of a request may take, in milliseconds. The default is 30,000.                |
 
-The code of a link is the same for every CRM. The [functions of `@gimble/core`](https://github.com/BlueRival/gimble#functions)
-say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
-steps for you; its return address is `<publicUrl>/callback`.
-
-With an app:
+### 4. Add it to the core
 
 ```js
-import { connect, continueSetup, startSetup } from '@gimble/core';
-import { pipedrive } from '@gimble/pipedrive';
+import { createCore } from '@gimble/core';
+import { ExpressTransport } from '@gimble/express';
+import { Pipedrive } from '@gimble/pipedrive';
+import { PostgresStorage } from '@gimble/storage-postgres';
 
-const options = { clientId: '...', clientSecret: '...' };
-const returnUrl = 'https://app.example.com/crm/callback';
-
-const step = await startSetup({ connector: pipedrive, options, returnUrl });
-// { ok: true, value: { kind: 'redirect', setup: '...', url: 'https://...' } }: send the browser to `url`
-
-// At the return address, with the `setup` you kept and the query of the request:
-const ready = await continueSetup({
-  connector: pipedrive,
-  options,
-  setup,
-  input: Object.fromEntries(url.searchParams),
+const core = createCore({
+  encryptionKey: process.env.GIMBLE_KEY,
+  storage: new PostgresStorage({ url: process.env.DATABASE_URL }),
+  transport: new ExpressTransport({
+    app,
+    publicUrl: 'https://app.example.com/api/crm',
+    userId: (request) => request.session.userId,
+  }),
+  connectors: [new Pipedrive({ clientId: '...', clientSecret: '...' })],
 });
-// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
-
-const opened = await connect({ connector: pipedrive, options, connection, update });
+await core.start();
+const pipedrive = core.connector('pipedrive');
 ```
 
-With an API token, setup shows a form with one field:
+### 5. Link an account
+
+With an app, in the browser. Send the person to `url`, and keep `id` with your customer:
 
 ```js
-import { connect, continueSetup, startSetup } from '@gimble/core';
-import { pipedrive } from '@gimble/pipedrive';
-
-const options = {};
-const step = await startSetup({ connector: pipedrive, options, returnUrl: 'https://app.example.com/crm/callback' });
-// { ok: true, value: { kind: 'form', setup: '...', fields: [...] } }: show the fields to the user
-
-const ready = await continueSetup({ connector: pipedrive, options, setup, input: { apiToken: '...' } });
-// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
-
-const opened = await connect({ connector: pipedrive, options, connection, update });
+const { id, url } = await pipedrive.auth.oauth.create({
+  userId: request.session.userId,
+  successUrl: 'https://app.example.com/crm/linked',
+  failureUrl: 'https://app.example.com/crm/not-linked',
+});
 ```
 
-### 5. What your customer does
+With an API token. This works with an app and without one:
+
+```js
+const made = await pipedrive.auth.key.create({ apiToken: '...' });
+// { ok: true, id: '...' }
+```
+
+Then read and write:
+
+```js
+const crm = await pipedrive.connect(id);
+const page = await crm.contacts.list({ pageSize: 50 });
+```
+
+What each of these does is in the [README of `@gimble/core`](https://github.com/BlueRival/gimble#readme).
+
+### 6. What your customer does
 
 With an app, they sign in to Pipedrive and approve the scopes. Each sign-in links one company, with the rights of the user
 who signed in. Requests go to the company's own host, which Pipedrive names at sign-in.
 
-To receive changes, see [Changes](#changes).
-
 ## Request limits
 
-The connector paces requests to the limits of Pipedrive's lowest plan for each sign-in: 80 per 2.5 seconds with OAuth,
-18 per 2.5 seconds with an API token, and searches to 10 per 2.5 seconds with either. Higher plans allow more; pass your
-plan's limits in `limitsOverride` to use them.
+The connector paces requests to the limits of Pipedrive's lowest plan for each sign-in: 80 per 2.5 seconds with OAuth, 18 per
+2.5 seconds with an API token, and searches to 10 per 2.5 seconds with either. Higher plans allow more. The option `limits`
+replaces all of these, so pass every limit of your plan.
 
 ## Objects
 
@@ -192,20 +197,6 @@ plan's limits in `limitsOverride` to use them.
   so an object may have any number of them.
 - Settings: the default currency and time zone are those of the user who signed in.
 
-## Changes
-
-`crm.changes.watch` makes webhooks in the customer's Pipedrive account, named `gimble`, and `crm.changes.stop` deletes
-them. They report users, companies, contacts, deals, leads, pipelines, tasks, calls, meetings and notes that are
-created, updated or deleted, and companies, contacts and deals that are merged.
-
-- An app needs the scope `webhooks:full`.
-- Pipedrive reports only the records that the signed-in user may see. Sign in as an admin to get them all.
-- A user can have at most 40 webhooks. A watch on every object uses 9.
-- Pipedrive waits 10 seconds for an answer. It deletes a webhook after 3 days without a successful one: start a new
-  watch when changes stop arriving.
-- A restored record is reported as created or updated, and a converted lead as deleted.
-- Changes can arrive in another order than they were made. Use `at` to order them.
-
 ## Not yet checked against a Pipedrive account
 
 These are taken from the documentation, and no call to the CRM has confirmed them:
@@ -213,4 +204,4 @@ These are taken from the documentation, and no call to the CRM has confirmed the
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync. An account
   without it refuses them.
 
-Home page: https://bluerival.com/oss/gimble/pipedrive
+Home page: https://bluerival.com/oss/gimble/crms#pipedrive

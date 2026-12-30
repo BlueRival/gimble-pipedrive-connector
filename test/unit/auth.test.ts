@@ -1,8 +1,6 @@
 import { fail } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { authFor } from '../../src/auth.js';
-import { manifest } from '../../src/manifest.js';
-import { setupFor } from '../../src/setup.js';
 import { authContext, fakeHttp } from './http.js';
 
 const client = { clientId: 'client-1', clientSecret: 'secret-1' };
@@ -28,15 +26,20 @@ const me = {
 };
 
 function oauth() {
-  const auth = authFor(client);
-  if (auth.exchange === undefined || auth.refresh === undefined || auth.revoke === undefined) throw new Error('oauth');
-  return { ...auth, exchange: auth.exchange, refresh: auth.refresh, revoke: auth.revoke };
+  const { oauth: browser, refresh, revoke } = authFor(client);
+  if (browser === undefined || refresh === undefined || revoke === undefined) throw new Error('oauth');
+  return { ...browser, refresh, revoke };
+}
+
+/** The address of the sign-in page. */
+function page(pkce: Readonly<{ pkceChallenge?: string }> = {}): URL {
+  const made = oauth().authorizationUrl({ returnUrl: 'https://a.test/cb', state: 's1', values: {}, ...pkce });
+  return new URL(made.ok ? made.value : '');
 }
 
 describe('auth', () => {
   it('builds the sign-in address with the client id, redirect and state, and no scope', () => {
-    const address = oauth().authorizationUrl?.({ redirectUri: 'https://a.test/cb', state: 's1', attributes: {} });
-    const url = new URL(address ?? '');
+    const url = page();
     expect(url.origin + url.pathname).toBe('https://oauth.pipedrive.com/oauth/authorize');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       client_id: 'client-1',
@@ -47,12 +50,15 @@ describe('auth', () => {
 
   it('sends the PKCE challenge in the sign-in address, and its answer with the code', async () => {
     const { http, sent } = fakeHttp([token, me]);
-    const redirectUri = 'https://a.test/cb';
-    const input = { redirectUri, state: 's1', attributes: {}, pkceChallenge: 'challenge-1' };
-    const { searchParams } = new URL(oauth().authorizationUrl?.(input) ?? '');
-    const callback = { redirectUri, callbackParams: { code: 'code-1' }, attributes: {}, pkceVerifier: 'verifier-1' };
-    await oauth().exchange(authContext(http), callback);
-    expect(manifest.pkce).toBe(true);
+    const { searchParams } = page({ pkceChallenge: 'challenge-1' });
+    const input = {
+      returnUrl: 'https://a.test/cb',
+      returned: { code: 'code-1' },
+      values: {},
+      pkceVerifier: 'verifier-1',
+    };
+    await oauth().exchange(authContext(http), input);
+    expect(oauth().pkce).toBe(true);
     expect([searchParams.get('code_challenge'), searchParams.get('code_challenge_method')]).toEqual([
       'challenge-1',
       'S256',
@@ -62,7 +68,7 @@ describe('auth', () => {
 
   it('exchanges the code with the client as basic auth, then reads the company from its own host', async () => {
     const { http, sent } = fakeHttp([token, me]);
-    const input = { redirectUri: 'https://a.test/cb', callbackParams: { code: 'code-1' }, attributes: {} };
+    const input = { returnUrl: 'https://a.test/cb', returned: { code: 'code-1' }, values: {} };
     const got = await oauth().exchange(authContext(http), input);
     expect(sent[0]).toMatchObject({
       url: 'https://oauth.pipedrive.com/oauth/token',
@@ -87,7 +93,7 @@ describe('auth', () => {
           scopes: ['base', 'deals:full'],
           attributes: { apiDomain: 'https://example-co.pipedrive.com' },
         },
-        tenants: [{ tenantId: '5001', name: 'Example Co', attributes: {} }],
+        tenant: { tenantId: '5001', name: 'Example Co', attributes: {} },
       },
     });
   });
@@ -127,7 +133,7 @@ describe('auth', () => {
 
   it('checks an API token on the shared host with the x-api-token header', async () => {
     const { http, sent } = fakeHttp([me]);
-    const got = await authFor({}).verifyApiKey?.(authContext(http), { apiKey: 'key-1', attributes: {} });
+    const got = await authFor({}).key?.signIn(authContext(http), { apiToken: ' key-1 ' });
     expect(sent[0]).toMatchObject({
       url: 'https://api.pipedrive.com/v1/users/me',
       headers: { 'x-api-token': 'key-1' },
@@ -136,7 +142,7 @@ describe('auth', () => {
       ok: true,
       value: {
         credentials: { kind: 'api_key', apiKey: 'key-1', attributes: {} },
-        tenants: [{ tenantId: '5001', name: 'Example Co', attributes: {} }],
+        tenant: { tenantId: '5001', name: 'Example Co', attributes: {} },
       },
     });
   });
@@ -177,25 +183,16 @@ describe('auth', () => {
     expect(sent).toEqual([]);
   });
 
-  it('offers only API tokens without the client id', () => {
-    expect(Object.keys(authFor({})).toSorted()).toEqual(['apply', 'verifyApiKey']);
-  });
-});
-
-describe('setup', () => {
-  it('asks nothing for OAuth', () => {
-    expect(setupFor(client).inputs()).toEqual([]);
-    expect(setupFor(client).plan({})).toEqual({ ok: true, value: { kind: 'authorization_code', attributes: {} } });
+  it('refuses a blank API token before any request', async () => {
+    const { http, sent } = fakeHttp([]);
+    const got = await authFor({}).key?.signIn(authContext(http), { apiToken: ' ' });
+    expect(got?.ok === false && got.error.issues?.map(({ path }) => path)).toEqual(['apiToken']);
+    expect(sent).toEqual([]);
   });
 
-  it('asks for the API token without OAuth, and refuses a blank one', () => {
-    const setup = setupFor({});
-    expect(setup.inputs().map(({ key }) => key)).toEqual(['apiToken']);
-    expect(setup.plan({ apiToken: ' key-1 ' })).toEqual({
-      ok: true,
-      value: { kind: 'api_key', apiKey: 'key-1', attributes: {} },
-    });
-    const blank = setup.plan({ apiToken: ' ' });
-    expect(blank.ok || blank.error.code).toBe('validation_failed');
+  it('offers the browser sign-in only with the id and secret of an app, and API tokens always', () => {
+    expect(Object.keys(authFor({})).toSorted()).toEqual(['apply', 'key']);
+    expect(authFor(client).key?.fields.map(({ key }) => key)).toEqual(['apiToken']);
+    expect(oauth().fields).toEqual([]);
   });
 });

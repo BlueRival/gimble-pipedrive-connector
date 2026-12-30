@@ -883,61 +883,6 @@
           "list_deleted"
         ]
       }
-    },
-    "changes": {
-      "user": [
-        "created",
-        "updated",
-        "deleted"
-      ],
-      "company": [
-        "created",
-        "updated",
-        "deleted",
-        "merged"
-      ],
-      "contact": [
-        "created",
-        "updated",
-        "deleted",
-        "merged"
-      ],
-      "lead": [
-        "created",
-        "updated",
-        "deleted"
-      ],
-      "deal": [
-        "created",
-        "updated",
-        "deleted",
-        "merged"
-      ],
-      "pipeline": [
-        "created",
-        "updated",
-        "deleted"
-      ],
-      "task": [
-        "created",
-        "updated",
-        "deleted"
-      ],
-      "call": [
-        "created",
-        "updated",
-        "deleted"
-      ],
-      "meeting": [
-        "created",
-        "updated",
-        "deleted"
-      ],
-      "note": [
-        "created",
-        "updated",
-        "deleted"
-      ]
     }
   }
 }

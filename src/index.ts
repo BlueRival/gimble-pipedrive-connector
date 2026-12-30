@@ -1,24 +1,22 @@
-import { type Connector, UsageError } from '@gimble/core/connector';
+import { type ConnectorVersion, type CrmConnector, UsageError } from '@gimble/core/connector';
 import { callFeatures, calls, meetingFeatures, meetings, taskFeatures, tasks } from './activity.js';
 import { API_VERSION } from './api.js';
 import { authFor } from './auth.js';
-import { changes } from './changes.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
 import { dealFeatures, deals } from './deal.js';
 import { fields } from './fields.js';
 import { leadFeatures, leads } from './lead.js';
-import { manifest } from './manifest.js';
 import { narrow } from './narrow.js';
 import { noteFeatures, notes } from './note.js';
 import { pipelineFeatures, pipelines } from './pipeline.js';
-import { Options } from './options.js';
-import { setupFor } from './setup.js';
+import { type PipedriveOptions, Options } from './options.js';
+import { allowedHosts, displayName, limits } from './profile.js';
 import { userFeatures, users } from './user.js';
 
-export { Options } from './options.js';
+export type { PipedriveOptions } from './options.js';
 
-const version = {
+const version: ConnectorVersion = {
   features: {
     user: userFeatures,
     company: companyFeatures,
@@ -47,22 +45,29 @@ const version = {
   narrow,
 };
 
-/** The Pipedrive connector. Its options are `Options`. */
-export const pipedrive: Connector = {
-  manifest,
-  configure: (given) => {
-    const parsed = Options.safeParse(given);
-    if (!parsed.success) {
-      const problems = parsed.error.issues.map(({ path, message }) => `${path.join('.') || 'options'}: ${message}`);
-      throw new UsageError(`The connector options are not valid. ${problems.join(' ')}`);
-    }
-    const options = parsed.data;
-    return {
-      setup: setupFor(options),
-      auth: authFor(options),
-      versions: { [API_VERSION]: version },
-      defaultVersion: options.defaultVersion ?? API_VERSION,
-      changes,
-    };
-  },
-};
+function checked(given: PipedriveOptions): Options {
+  const parsed = Options.safeParse(given);
+  if (parsed.success) return parsed.data;
+  const problems = parsed.error.issues.map(({ path, message }) => `${path.join('.') || 'options'}: ${message}`);
+  throw new UsageError(`The connector options are not valid. ${problems.join(' ')}`);
+}
+
+/** The Pipedrive connector, for `connectors` of `createCore`. Options that are wrong throw a `UsageError`. */
+export class Pipedrive implements CrmConnector {
+  readonly name = 'pipedrive';
+  readonly displayName = displayName;
+  readonly allowedHosts = allowedHosts;
+  readonly versions = { [API_VERSION]: version };
+  readonly defaultVersion: string;
+  readonly auth: CrmConnector['auth'];
+  readonly limits: CrmConnector['limits'];
+  readonly timeoutMs: number | undefined;
+
+  constructor(options: PipedriveOptions = {}) {
+    const given = checked(options);
+    this.auth = authFor(given);
+    this.defaultVersion = given.defaultVersion ?? API_VERSION;
+    this.limits = given.limits ?? limits;
+    this.timeoutMs = given.timeoutMs;
+  }
+}

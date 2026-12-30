@@ -6,8 +6,10 @@
 import { Instant } from '@gimble/core';
 import {
   type AuthContext,
+  type BrowserSignIn,
   type ConnectorAuth,
   Credentials,
+  type DirectSignIn,
   fail,
   type HttpRequest,
   type Outcome,
@@ -16,6 +18,7 @@ import {
 import { AUTHORIZE_URL, REVOKE_URL, TOKEN_URL, v1 } from './api.js';
 import { classify } from './classify.js';
 import type { Options } from './options.js';
+import { apiToken } from './profile.js';
 import { Me, Token } from './vendor/auth.js';
 
 type Client = Readonly<{ clientId: string; clientSecret: string }>;
@@ -40,7 +43,7 @@ async function company(ctx: AuthContext, credentials: Credentials): Promise<Outc
   const { company_id: id, company_name: name } = got.value.value.data;
   if (id === undefined) return fail('response_invalid', 'The CRM did not name the company of this sign-in.');
   const tenant = { tenantId: String(id), attributes: {}, ...(name ? { name } : {}) };
-  return { ok: true, value: SignedIn.parse({ credentials, tenants: [tenant] }) };
+  return { ok: true, value: SignedIn.parse({ credentials, tenant }) };
 }
 
 function credentialsOf(ctx: AuthContext, token: Token): Credentials {
@@ -73,17 +76,12 @@ async function revoke(ctx: AuthContext, credentials: Credentials, client: Client
   return done.ok ? { ok: true, value: undefined } : done;
 }
 
-/** Where a person signs in, with the PKCE challenge that the exchange answers. */
-const signInAddress =
-  (clientId: string): NonNullable<ConnectorAuth['authorizationUrl']> =>
-  ({ redirectUri, state, pkceChallenge }) => {
-    const pkce = pkceChallenge === undefined ? {} : { code_challenge: pkceChallenge, code_challenge_method: 'S256' };
-    const query = { client_id: clientId, redirect_uri: redirectUri, state, ...pkce };
-    return `${AUTHORIZE_URL}?${new URLSearchParams(query).toString()}`;
-  };
+type Ask = (ctx: AuthContext, form: Readonly<Record<string, string>>) => Promise<Outcome<Credentials>>;
 
-function oauth({ clientId, clientSecret }: Client): Omit<ConnectorAuth, 'apply'> {
-  const token = async (ctx: AuthContext, form: Readonly<Record<string, string>>) => {
+/** Asks the token address for a token, as the app. */
+const tokenFrom =
+  ({ clientId, clientSecret }: Client): Ask =>
+  async (ctx, form) => {
     const request: HttpRequest = {
       method: 'POST',
       url: TOKEN_URL,
@@ -93,31 +91,56 @@ function oauth({ clientId, clientSecret }: Client): Omit<ConnectorAuth, 'apply'>
       body: { kind: 'form', value: form },
     };
     const got = await ctx.http.json(request, Token, classify);
-    return got.ok ? { ok: true as const, value: credentialsOf(ctx, got.value.value) } : got;
+    return got.ok ? { ok: true, value: credentialsOf(ctx, got.value.value) } : got;
   };
+
+/** The sign-in of a person at the CRM, which sends the browser back with `code` and `state`. */
+const browserSignIn = (clientId: string, token: Ask): BrowserSignIn => ({
+  fields: [],
+  // Not in the docs. A sign-in with a challenge was refused without its answer (2026-12-26).
+  pkce: true,
+  authorizationUrl: ({ returnUrl, state, pkceChallenge }) => {
+    const pkce = pkceChallenge === undefined ? {} : { code_challenge: pkceChallenge, code_challenge_method: 'S256' };
+    const query = { client_id: clientId, redirect_uri: returnUrl, state, ...pkce };
+    return { ok: true, value: `${AUTHORIZE_URL}?${new URLSearchParams(query).toString()}` };
+  },
+  exchange: async (ctx, { returnUrl, returned, pkceVerifier }) => {
+    const verifier = pkceVerifier === undefined ? {} : { code_verifier: pkceVerifier };
+    const code = returned['code'] ?? '';
+    const got = await token(ctx, { grant_type: 'authorization_code', code, redirect_uri: returnUrl, ...verifier });
+    return got.ok ? company(ctx, got.value) : got;
+  },
+});
+
+function withApp(client: Client): Omit<ConnectorAuth, 'apply'> {
+  const token = tokenFrom(client);
   return {
-    authorizationUrl: signInAddress(clientId),
-    exchange: async (ctx, { redirectUri, callbackParams, pkceVerifier }) => {
-      const verifier = pkceVerifier === undefined ? {} : { code_verifier: pkceVerifier };
-      const code = callbackParams['code'] ?? '';
-      const got = await token(ctx, { grant_type: 'authorization_code', code, redirect_uri: redirectUri, ...verifier });
-      return got.ok ? company(ctx, got.value) : got;
-    },
+    oauth: browserSignIn(client.clientId, token),
     refresh: async (ctx, credentials) => {
       if (credentials.kind !== 'oauth' || credentials.refreshToken === undefined) {
         return fail('auth_required', 'These credentials cannot be refreshed. Sign in again.');
       }
       return token(ctx, { grant_type: 'refresh_token', refresh_token: credentials.refreshToken });
     },
-    revoke: (ctx, credentials) => revoke(ctx, credentials, { clientId, clientSecret }),
+    revoke: (ctx, credentials) => revoke(ctx, credentials, client),
   };
 }
 
-/** The auth functions for the options: OAuth when the app's client id is given, otherwise API tokens. */
-export function authFor(options: Options): ConnectorAuth {
-  const verifyApiKey: ConnectorAuth['verifyApiKey'] = (ctx, { apiKey }) =>
-    company(ctx, Credentials.parse({ kind: 'api_key', apiKey, attributes: {} }));
-  const { clientId, clientSecret } = options;
-  if (clientId === undefined || clientSecret === undefined) return { apply, verifyApiKey };
-  return { apply, verifyApiKey, ...oauth({ clientId, clientSecret }) };
+/** A user's personal API token, which a person copies from the CRM. */
+const key: DirectSignIn = {
+  fields: [apiToken],
+  signIn: async (ctx, values) => {
+    const apiKey = values[apiToken.key]?.trim() ?? '';
+    if (apiKey === '') {
+      const issues = [{ path: apiToken.key, message: 'Enter the API token.' }];
+      return fail('validation_failed', 'The API token is missing.', { issues });
+    }
+    return company(ctx, Credentials.parse({ kind: 'api_key', apiKey, attributes: {} }));
+  },
+};
+
+/** The ways to sign in: an API token always, and the browser when the options have the id and secret of an app. */
+export function authFor({ clientId, clientSecret }: Options): ConnectorAuth {
+  if (clientId === undefined || clientSecret === undefined) return { apply, key };
+  return { apply, key, ...withApp({ clientId, clientSecret }) };
 }

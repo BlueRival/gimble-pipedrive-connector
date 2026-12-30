@@ -3,18 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { authFor } from '../../src/auth.js';
 import { classify } from '../../src/classify.js';
 import { fields } from '../../src/fields.js';
-import { pipedrive } from '../../src/index.js';
+import { Pipedrive } from '../../src/index.js';
 import { v1Instant } from '../../src/map/time.js';
-import { setupFor } from '../../src/setup.js';
 import { users } from '../../src/user.js';
 import { authContext, callContext, fakeHttp } from './http.js';
 
 const client = { clientId: 'client-1', clientSecret: 'secret-1' };
-const input = { redirectUri: 'https://a.test/cb', callbackParams: { code: 'code-1' }, attributes: {} };
+const input = { returnUrl: 'https://a.test/cb', returned: { code: 'code-1' }, values: {} };
 const bare = { access_token: 'a', expires_in: 60, api_domain: 'https://example-co.pipedrive.com/' };
 const exchange = (bodies: readonly object[]) => {
   const { http } = fakeHttp(bodies);
-  return authFor(client).exchange?.(authContext(http), input);
+  return authFor(client).oauth?.exchange(authContext(http), input);
 };
 const code = (status: number, bodyText: string, headers: Record<string, string> = {}) => {
   const got = classify({ status, headers, bodyText });
@@ -35,7 +34,7 @@ describe('sign-in edges', () => {
       accessTokenExpiresAt: '2026-01-01T00:01:00.000Z',
       attributes: { apiDomain: 'https://example-co.pipedrive.com' },
     });
-    expect(got?.ok && got.value.tenants).toEqual([{ tenantId: '5', attributes: {} }]);
+    expect(got?.ok && got.value.tenant).toEqual({ tenantId: '5', attributes: {} });
   });
 
   it('passes on a failed token request and a failed current-user read', async () => {
@@ -44,9 +43,9 @@ describe('sign-in edges', () => {
     expect([noToken?.ok, noUser?.ok]).toEqual([false, false]);
   });
 
-  it('asks for the API token again when the value is absent', () => {
-    const got = setupFor({}).plan({});
-    expect(got.ok || got.error.code).toBe('validation_failed');
+  it('asks for the API token again when the value is absent', async () => {
+    const got = await authFor({}).key?.signIn(authContext(fakeHttp([]).http), {});
+    expect(got?.ok === false && got.error.code).toBe('validation_failed');
   });
 });
 
@@ -100,13 +99,9 @@ describe('read edges', () => {
   });
 });
 
-describe('configure', () => {
+describe('options', () => {
   it('throws a usage error that names the bad option', () => {
-    expect(() => pipedrive.configure({ clientId: 'c' })).toThrow(/clientSecret/);
-    expect(() => pipedrive.configure({ scopes: [] })).toThrow(/options/);
-  });
-
-  it('uses the version the options name', () => {
-    expect(pipedrive.configure({ defaultVersion: 'v2' }).defaultVersion).toBe('v2');
+    expect(() => new Pipedrive({ clientId: 'c' })).toThrow(/clientSecret/);
+    expect(() => new Pipedrive({ timeoutMs: 0 })).toThrow(/timeoutMs/);
   });
 });
