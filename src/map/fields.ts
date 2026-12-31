@@ -24,7 +24,7 @@ const types: Readonly<Record<string, FieldType>> = {
   people: 'reference',
 };
 const lengths: Readonly<Record<string, number>> = { varchar: 255, varchar_auto: 255, phone: 255, text: 65535 };
-const targets: Readonly<Record<string, ObjectType>> = { org: 'company', people: 'contact' };
+const targets: Readonly<Record<string, ObjectType>> = { org: 'organization', people: 'contact' };
 
 function detailsOf({ field_type: vendorType, options }: VendorField, type: FieldType) {
   const length = lengths[vendorType];

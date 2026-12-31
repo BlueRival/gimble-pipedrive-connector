@@ -60,13 +60,13 @@ export const activityUnified: UnifiedFields = {
 const minuteMs = 60_000;
 const dayMs = 24 * 60 * minuteMs;
 
-/** The contacts, then the company, deal and lead of an activity. */
+/** The contacts, then the organization, deal and lead of an activity. */
 function linksOf(activity: VendorActivity): readonly RecordRef[] {
   const people = activity.participants?.map(({ person_id: person }) => person) ?? [];
   const contacts = people.length > 0 ? people : [activity.person_id];
   const refs: readonly (readonly [RecordRef['objectType'], string | undefined])[] = [
     ...contacts.map((person) => ['contact', remoteIdOf(person)] as const),
-    ['company', remoteIdOf(activity.org_id)],
+    ['organization', remoteIdOf(activity.org_id)],
     ['deal', remoteIdOf(activity.deal_id)],
     ['lead', filled(activity.lead_id)],
   ];
@@ -134,7 +134,7 @@ export function durationSent(path: string, ms: number): Part {
   return { ok: true, value: { duration: hoursAndMinutes(ms / minuteMs) } };
 }
 
-const linkKeys = { company: 'org_id', deal: 'deal_id', lead: 'lead_id' } as const;
+const linkKeys = { organization: 'org_id', deal: 'deal_id', lead: 'lead_id' } as const;
 
 /** The participants to send for the contacts among the links. */
 function participantsSent(links: readonly RecordRef[]): Part {
@@ -154,7 +154,7 @@ function linksSent(links: readonly RecordRef[] | undefined): readonly Part[] {
   const empty: JsonObject = { deal_id: null, lead_id: null, org_id: null };
   const sent = links.map(({ objectType, id }, index): Part => {
     if (objectType === 'lead') return { ok: true, value: { lead_id: id } };
-    if (objectType === 'company' || objectType === 'deal') {
+    if (objectType === 'organization' || objectType === 'deal') {
       return idPart(`links.${String(index)}`, linkKeys[objectType], id);
     }
     return { ok: true, value: {} };

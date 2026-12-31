@@ -2,6 +2,7 @@
   "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
   "operation": "create",
   "input": {
+    "type": "company",
     "name": "Example Ltd",
     "website": "https://example.com",
     "industry": "2",

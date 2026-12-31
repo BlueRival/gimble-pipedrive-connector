@@ -9,7 +9,7 @@ import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSetti
 import { v1, v2 } from './api.js';
 import { classify } from './classify.js';
 import { callUnified } from './map/call.js';
-import { companyUnified } from './map/company.js';
+import { organizationUnified } from './map/organization.js';
 import { contactUnified } from './map/contact.js';
 import { dealUnified } from './map/deal.js';
 import { definitionOf } from './map/fields.js';
@@ -21,7 +21,7 @@ import { FieldPage } from './vendor/field.js';
 
 /** Where the fields of each object come from, and which of them back unified fields. */
 const sources = {
-  company: { path: 'organizationFields', unified: companyUnified },
+  organization: { path: 'organizationFields', unified: organizationUnified },
   contact: { path: 'personFields', unified: contactUnified },
   deal: { path: 'dealFields', unified: dealUnified },
   /** Leads have no fields of their own: they take the custom fields of deals, and none of their standard ones. */
@@ -67,7 +67,7 @@ export const fields: FieldsHandler = {
       return Promise.resolve({ ok: true, value: { items: [] } });
     return Promise.resolve(fail('unsupported', `This connection has no fields for ${objectType}.`));
   },
-  /** The currency and time zone of the signed-in user. The docs name no company-wide values. */
+  /** The currency and time zone of the signed-in user. The docs name no organization-wide values. */
   settings: async ({ http, credentials }) => {
     const request = {
       method: 'GET',

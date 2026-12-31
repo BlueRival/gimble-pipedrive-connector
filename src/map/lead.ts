@@ -8,7 +8,7 @@
 import { type CustomFieldChange, type CustomFieldWrite, type JsonObject, type Lead, RemoteId } from '@gimble/core';
 import type { Outcome } from '@gimble/core/connector';
 import type { VendorDeal } from '../vendor/deal.js';
-import type { Organization } from '../vendor/organization.js';
+import type { VendorOrganization } from '../vendor/organization.js';
 import type { Person } from '../vendor/person.js';
 import type { VendorLead } from '../vendor/lead.js';
 import { type FieldValue, FieldValues } from '../vendor/value.js';
@@ -20,7 +20,7 @@ import { moneySent, writeValue } from './values.js';
 /** The person, the organization and the deal a lead links to, when it links to them and they were found. */
 export interface Linked {
   readonly person?: Person | undefined;
-  readonly organization?: Organization | undefined;
+  readonly organization?: VendorOrganization | undefined;
   /** The deal the lead became. */
   readonly deal?: VendorDeal | undefined;
 }
@@ -79,7 +79,7 @@ function convertedPart(lead: VendorLead, made: VendorDeal | undefined) {
     ...entry('convertedAt', v2Instant(made?.add_time)),
     convertedDealId: deal,
     ...entry('convertedContactId', remoteIdOf(lead.person_id)),
-    ...entry('convertedCompanyId', remoteIdOf(lead.organization_id)),
+    ...entry('convertedOrganizationId', remoteIdOf(lead.organization_id)),
   };
 }
 
@@ -93,7 +93,7 @@ export function leadOf(lead: VendorLead, { person, organization, deal }: Linked,
     name: filled(lead.title) ?? filled(personName) ?? lead.id,
     ...fromPerson,
     ...entry('ownerId', remoteIdOf(lead.owner_id)),
-    ...entry('companyName', filled(organization?.name)),
+    ...entry('organizationName', filled(organization?.name)),
     ...entry('website', filled(organization?.website)),
     ...entry('source', filled(lead.origin)),
     ...convertedPart(lead, deal),

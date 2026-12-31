@@ -36,7 +36,7 @@ export const contactUnified: UnifiedFields = {
   last_name: 'lastName',
   job_title: 'title',
   owner_id: 'ownerId',
-  org_id: 'companyId',
+  org_id: 'organizationId',
   birthday: 'birthday',
   emails: 'emails',
   phones: 'phones',
@@ -95,7 +95,7 @@ const nameOf = ({ name, first_name: first, last_name: last }: Person) =>
   filled(name) ?? [filled(first), filled(last)].filter((part) => part !== undefined).join(' ');
 
 export function contactOf(person: Person, view: View): Contact {
-  const { id, owner_id: owner, org_id: company, birthday } = person;
+  const { id, owner_id: owner, org_id: organization, birthday } = person;
   return {
     id: RemoteId.parse(String(id)),
     ...entry('createdAt', v2Instant(person.add_time)),
@@ -106,7 +106,7 @@ export function contactOf(person: Person, view: View): Contact {
     ...entry('lastName', filled(person.last_name)),
     ...entry('title', filled(person.job_title)),
     ...entry('ownerId', remoteIdOf(owner)),
-    ...entry('companyId', remoteIdOf(company)),
+    ...entry('organizationId', remoteIdOf(organization)),
     ...entry('birthday', LocalDate.safeParse(birthday).data),
     emails: emailsOf(person.emails),
     phones: phonesOf(person.phones),
@@ -136,7 +136,7 @@ export function personSent(changes: ContactUpdate, _view: View, clear: readonly 
   return joinParts(clearedSent(contactUnified, clear), [
     { ok: true, value: personFields(changes) },
     idPart('ownerId', 'owner_id', changes.ownerId),
-    idPart('companyId', 'org_id', changes.companyId),
+    idPart('organizationId', 'org_id', changes.organizationId),
     customSent(changes.customFields),
   ]);
 }

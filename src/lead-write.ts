@@ -1,5 +1,5 @@
 // The writes of leads. A lead holds no name or contact points of its own: they live on the person it links to, and
-// the company name on the organization. Written from:
+// the organization name on the organization. Written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (POST /leads: title required, "A lead always has to be
 // linked to a person or an organization or both"; PATCH /leads/{id}: "Only properties included in the request will
 // be updated. Send null to unset a property")
@@ -23,11 +23,11 @@ import { entry, filled, idPart, joinParts, type View } from './map/record.js';
 import { oneOf, request, viewOf } from './records.js';
 import { v1Request } from './v1.js';
 import { OneLead, type VendorLead } from './vendor/lead.js';
-import { Organization } from './vendor/organization.js';
+import { VendorOrganization } from './vendor/organization.js';
 import { Person } from './vendor/person.js';
 
 const OnePerson = oneOf(Person);
-const OneOrganization = oneOf(Organization);
+const OneOrganization = oneOf(VendorOrganization);
 
 /** The failure, naming the records made before it. */
 const withPartial = (failed: Failure, made: readonly RecordRef[]): Failure =>
@@ -40,7 +40,11 @@ async function sendPerson(ctx: CallContext, sent: HttpRequest, body: JsonObject)
   return got.ok ? { ok: true, value: got.value.value.data } : got;
 }
 
-async function sendOrganization(ctx: CallContext, sent: HttpRequest, body: JsonObject): Promise<Outcome<Organization>> {
+async function sendOrganization(
+  ctx: CallContext,
+  sent: HttpRequest,
+  body: JsonObject,
+): Promise<Outcome<VendorOrganization>> {
   const got = await ctx.http.json({ ...sent, body: { kind: 'json', value: body } }, OneOrganization, classify);
   return got.ok ? { ok: true, value: got.value.value.data } : got;
 }
@@ -64,8 +68,8 @@ const personBody = ({ firstName, lastName, emails, phones }: LeadUpdate, creatin
 const leadPart = ({ ownerId, customFields }: LeadUpdate, view: View) =>
   joinParts({}, [idPart('ownerId', 'owner_id', ownerId), leadCustomSent(customFields, view)]);
 
-const organizationRef = (organization: Organization): RecordRef => ({
-  objectType: 'company',
+const organizationRef = (organization: VendorOrganization): RecordRef => ({
+  objectType: 'organization',
   id: RemoteId.parse(String(organization.id)),
 });
 
@@ -78,7 +82,7 @@ const contactRef = (person: Person): RecordRef => ({ objectType: 'contact', id: 
 
 interface Made {
   readonly person: Person;
-  readonly organization: Organization | undefined;
+  readonly organization: VendorOrganization | undefined;
   /** The owner and the custom fields of the lead. */
   readonly part: JsonObject;
 }
@@ -99,7 +103,7 @@ async function create(ctx: CallContext, changes: LeadCreate): Promise<Outcome<Le
   if (!view.ok) return view;
   const part = leadPart(changes, view.value);
   if (!part.ok) return part;
-  const organization = await newOrganization(ctx, changes.companyName, entry('owner_id', part.value['owner_id']));
+  const organization = await newOrganization(ctx, changes.organizationName, entry('owner_id', part.value['owner_id']));
   if (!organization.ok) return organization;
   const made = organization.value === undefined ? [] : [organizationRef(organization.value)];
   const body = { ...personBody(changes, true), ...entry('owner_id', part.value['owner_id']) };
@@ -162,8 +166,8 @@ async function update(
   if (!view.ok) return view;
   const part = leadPart(changes, view.value);
   if (!part.ok) return part;
-  const cleared = options.clear?.includes('companyName') === true;
-  const organization = await organizationStep(ctx, current.value, { name: changes.companyName, cleared });
+  const cleared = options.clear?.includes('organizationName') === true;
+  const organization = await organizationStep(ctx, current.value, { name: changes.organizationName, cleared });
   if (!organization.ok) return organization;
   const organizationId = organization.value['organization_id'];
   const where = {

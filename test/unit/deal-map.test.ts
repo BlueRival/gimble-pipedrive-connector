@@ -60,7 +60,7 @@ describe('dealOf', () => {
       probability: '90',
       closeDate: '2021-01-02',
       lostReason: 'Lost Reason',
-      companyId: '1',
+      organizationId: '1',
       ownerId: '1',
       source: 'ManuallyCreated',
       pipelineId: '1',
@@ -94,10 +94,10 @@ describe('dealOf', () => {
     expect(read({ value: null }).amount).toBeUndefined();
   });
 
-  it('reads a deal with no person, company or probability', () => {
+  it('reads a deal with no person, organization or probability', () => {
     const deal = read({ person_id: null, org_id: null, probability: null, lost_reason: null });
     expect(deal.contactIds).toEqual([]);
-    expect(deal).not.toHaveProperty('companyId');
+    expect(deal).not.toHaveProperty('organizationId');
     expect(deal).not.toHaveProperty('probability');
     expect(deal).not.toHaveProperty('lostReason');
   });
@@ -114,7 +114,7 @@ describe('dealSent', () => {
       amount: { amount: '1500.5', currency: 'USD' },
       probability: '40',
       closeDate: '2027-01-31',
-      companyId: '5',
+      organizationId: '5',
       ownerId: '7',
       pipelineId: '2',
       stageId: '9',

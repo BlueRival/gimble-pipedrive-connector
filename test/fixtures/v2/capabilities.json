@@ -83,7 +83,7 @@
           "search"
         ]
       },
-      "company": {
+      "organization": {
         "modifiedSince": "reliable",
         "searchFields": [
           "name"
@@ -136,7 +136,7 @@
             "requiredOnCreate": false,
             "clearable": false
           },
-          "parentCompanyId": {
+          "parentOrganizationId": {
             "readable": false,
             "writable": "never",
             "requiredOnCreate": false,
@@ -171,6 +171,12 @@
             "writable": "never",
             "requiredOnCreate": false,
             "clearable": false
+          },
+          "type": {
+            "readable": true,
+            "writable": "create_only",
+            "requiredOnCreate": false,
+            "clearable": false
           }
         },
         "operations": [
@@ -181,6 +187,12 @@
           "delete",
           "search",
           "list_deleted"
+        ],
+        "types": [
+          {
+            "key": "company",
+            "label": "Company"
+          }
         ]
       },
       "contact": {
@@ -226,7 +238,7 @@
             "requiredOnCreate": false,
             "clearable": false
           },
-          "companyId": {
+          "organizationId": {
             "readable": true,
             "writable": "always",
             "requiredOnCreate": false,
@@ -318,7 +330,7 @@
             "requiredOnCreate": false,
             "clearable": false
           },
-          "companyName": {
+          "organizationName": {
             "readable": true,
             "writable": "always",
             "requiredOnCreate": false,
@@ -378,7 +390,7 @@
             "requiredOnCreate": false,
             "clearable": false
           },
-          "convertedCompanyId": {
+          "convertedOrganizationId": {
             "readable": true,
             "writable": "never",
             "requiredOnCreate": false,
@@ -448,7 +460,7 @@
             "requiredOnCreate": false,
             "clearable": true
           },
-          "companyId": {
+          "organizationId": {
             "readable": true,
             "writable": "always",
             "requiredOnCreate": false,
@@ -558,7 +570,7 @@
         "deletedWindowDays": 28,
         "timePrecision": "minute",
         "maxLinks": {
-          "company": 1,
+          "organization": 1,
           "deal": 1,
           "lead": 1,
           "user": 0,
@@ -649,7 +661,7 @@
         "deletedWindowDays": 28,
         "timePrecision": "minute",
         "maxLinks": {
-          "company": 1,
+          "organization": 1,
           "deal": 1,
           "lead": 1,
           "user": 0,
@@ -740,7 +752,7 @@
         "deletedWindowDays": 28,
         "timePrecision": "minute",
         "maxLinks": {
-          "company": 1,
+          "organization": 1,
           "deal": 1,
           "lead": 1,
           "user": 0,
@@ -831,7 +843,7 @@
         "deletedWindowDays": 28,
         "maxLinks": {
           "contact": 1,
-          "company": 1,
+          "organization": 1,
           "deal": 1,
           "lead": 1,
           "user": 0,

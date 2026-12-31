@@ -66,7 +66,7 @@ describe('auth', () => {
     expect(sent[0]).toMatchObject({ body: { value: { code: 'code-1', code_verifier: 'verifier-1' } } });
   });
 
-  it('exchanges the code with the client as basic auth, then reads the company from its own host', async () => {
+  it('exchanges the code with the client as basic auth, then reads the organization from its own host', async () => {
     const { http, sent } = fakeHttp([token, me]);
     const input = { returnUrl: 'https://a.test/cb', returned: { code: 'code-1' }, values: {} };
     const got = await oauth().exchange(authContext(http), input);
@@ -108,7 +108,7 @@ describe('auth', () => {
     },
   );
 
-  it('refreshes with the refresh token and keeps the company host', async () => {
+  it('refreshes with the refresh token and keeps the organization host', async () => {
     const { http, sent } = fakeHttp([{ ...token, access_token: 'access-2' }]);
     const old = {
       kind: 'oauth',

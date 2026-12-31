@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { FieldValues, NextCursor, PostalAddress } from './value.js';
 
-export const Organization = z.looseObject({
+export const VendorOrganization = z.looseObject({
   id: z.number().int(),
   name: z.string().nullish(),
   owner_id: z.number().int().nullish(),
@@ -19,7 +19,7 @@ export const Organization = z.looseObject({
   custom_fields: FieldValues.nullish(),
   is_deleted: z.boolean().nullish(),
 });
-export type Organization = z.infer<typeof Organization>;
+export type VendorOrganization = z.infer<typeof VendorOrganization>;
 
 const Found = z.looseObject({ item: z.looseObject({ id: z.number().int(), name: z.string().nullish() }) });
 export const OrganizationSearch = z.looseObject({

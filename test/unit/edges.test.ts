@@ -21,12 +21,12 @@ const code = (status: number, bodyText: string, headers: Record<string, string> 
 };
 
 describe('sign-in edges', () => {
-  it('refuses a sign-in whose current user names no company', async () => {
+  it('refuses a sign-in whose current user names no organization', async () => {
     const got = await exchange([bare, { success: true, data: { id: 1 } }]);
     expect(got?.ok === false && got.error.code).toBe('response_invalid');
   });
 
-  it('keeps a token without refresh token or scopes, trims the host, and drops an empty company name', async () => {
+  it('keeps a token without refresh token or scopes, trims the host, and drops an empty name', async () => {
     const got = await exchange([bare, { success: true, data: { company_id: 5, company_name: null } }]);
     expect(got?.ok && got.value.credentials).toEqual({
       kind: 'oauth',

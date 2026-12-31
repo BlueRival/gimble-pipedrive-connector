@@ -2,7 +2,7 @@ import { Instant } from '@gimble/core';
 import type { HttpClient } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { calls, meetings, tasks } from '../../src/activity.js';
-import { companies } from '../../src/company.js';
+import { organizations } from '../../src/organization.js';
 import { contacts } from '../../src/contact.js';
 import { notes } from '../../src/note.js';
 import { callContext, fakeHttp } from './http.js';
@@ -29,7 +29,7 @@ const run = (...bodies: readonly object[]) => {
 describe('listDeleted', () => {
   it.each([
     ['person', contacts],
-    ['organization', companies],
+    ['organization', organizations],
     ['note', notes],
   ])('gives the deleted records of the kind %s, from the start of the second asked for', async (item, handler) => {
     const { ctx, sent } = run(page([recent(item, 31), recent(item, 32, { active_flag: true })]));

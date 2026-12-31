@@ -1,5 +1,5 @@
 // The facts about Pipedrive that do not depend on the options, from:
-// https://pipedrive.readme.io/docs/marketplace-oauth-authorization (one company per grant, the refresh token)
+// https://pipedrive.readme.io/docs/marketplace-oauth-authorization (one organization per grant, the refresh token)
 // https://pipedrive.readme.io/docs/core-api-concepts-rate-limiting (burst limits per token, per 2 seconds)
 import type { InputField, LimitRule } from '@gimble/core/connector';
 
@@ -34,7 +34,7 @@ export const limits: readonly LimitRule[] = [
   {
     kind: 'rate',
     scope: 'grant',
-    operations: ['company.search', 'contact.search', 'lead.search', 'deal.search'],
+    operations: ['organization.search', 'contact.search', 'lead.search', 'deal.search'],
     limit: 10,
     windowMs,
   },

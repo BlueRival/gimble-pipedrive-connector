@@ -14,7 +14,7 @@ const fieldsContext = (http: Parameters<typeof authContext>[0]) => ({
 });
 
 describe('fields', () => {
-  it('reads the settings from the current user on the company host', async () => {
+  it('reads the settings from the current user on the organization host', async () => {
     const me = { success: true, data: { id: 1, default_currency: 'EUR', timezone_name: 'Europe/Berlin' } };
     const { http, sent } = fakeHttp([me]);
     const got = await fields.settings(fieldsContext(http));
@@ -85,17 +85,17 @@ describe('fields', () => {
       additional_data: { next_cursor: null },
     };
     const { http, sent } = fakeHttp([page]);
-    const got = await fields.list(fieldsContext(http), 'company');
+    const got = await fields.list(fieldsContext(http), 'organization');
     expect(sent[0]).toMatchObject({
       url: 'https://example-co.pipedrive.com/api/v2/organizationFields',
       query: { limit: '500' },
-      operation: 'fields.company',
+      operation: 'fields.organization',
     });
     expect(got).toMatchObject({
       ok: true,
       value: {
         items: [
-          { objectType: 'company', key: 'name', unifiedField: 'name', custom: false },
+          { objectType: 'organization', key: 'name', unifiedField: 'name', custom: false },
           { key: 'a'.repeat(40), type: 'number', custom: true },
         ],
       },
@@ -116,7 +116,7 @@ describe('fields', () => {
       value: {
         items: [
           { objectType: 'contact', key: 'first_name', unifiedField: 'firstName', readOnly: false },
-          { key: 'org_id', type: 'reference', referenceTo: ['company'], unifiedField: 'companyId' },
+          { key: 'org_id', type: 'reference', referenceTo: ['organization'], unifiedField: 'organizationId' },
           { key: 'notes', type: 'textarea', readOnly: true },
         ],
       },
@@ -151,7 +151,7 @@ describe('fields', () => {
   it('hands back the cursor of the next page, and asks for the page a cursor names', async () => {
     const page = { success: true, data: [field('name', 'varchar', false)], additional_data: { next_cursor: 'more' } };
     const { http, sent } = fakeHttp([page]);
-    const got = await fields.list(fieldsContext(http), 'company', 'this');
+    const got = await fields.list(fieldsContext(http), 'organization', 'this');
     expect(sent[0]?.query).toEqual({ limit: '500', cursor: 'this' });
     expect(got).toMatchObject({ ok: true, value: { items: [{ key: 'name' }], nextCursor: 'more' } });
   });

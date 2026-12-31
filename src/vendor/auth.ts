@@ -10,7 +10,7 @@ export const Token = z.looseObject({
   expires_in: z.number().int().positive(),
   /** The scopes, separated by spaces (seen on 2026-12-26); commas are read too. */
   scope: z.string().optional(),
-  /** The company's own host, such as https://example.pipedrive.com. */
+  /** The organization's own host, such as https://example.pipedrive.com. */
   api_domain: z.url({ protocol: /^https$/ }),
 });
 export type Token = z.infer<typeof Token>;

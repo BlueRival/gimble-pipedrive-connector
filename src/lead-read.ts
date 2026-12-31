@@ -12,14 +12,14 @@ import { pageOf, request } from './records.js';
 import { v1Request } from './v1.js';
 import { VendorDeal } from './vendor/deal.js';
 import { OneLead, type VendorLead } from './vendor/lead.js';
-import { Organization } from './vendor/organization.js';
+import { VendorOrganization } from './vendor/organization.js';
 import { Person } from './vendor/person.js';
 
 /** The most leads on one page: the persons of a page are read in one call, which takes up to 100 ids. */
 export const maxLeads = 100;
 
 const persons = { path: 'persons', page: pageOf(Person) };
-const organizations = { path: 'organizations', page: pageOf(Organization) };
+const organizations = { path: 'organizations', page: pageOf(VendorOrganization) };
 const deals = { path: 'deals', page: pageOf(VendorDeal) };
 
 type Id = number | null | undefined;

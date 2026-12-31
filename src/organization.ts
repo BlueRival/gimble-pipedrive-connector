@@ -1,7 +1,7 @@
-// The company handlers: Pipedrive organizations. Written from:
+// The organization handlers: Pipedrive organizations. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizations/search: "only full exact matches",
 // "not case sensitive", limit up to 100)
-import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from '@gimble/core';
+import type { Organization, OrganizationCreate, OrganizationUpdate, Page, SearchQuery } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -12,19 +12,19 @@ import {
 } from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { deletedOf, recentDays } from './deleted.js';
-import { readOnly, readWrite, unreadable } from './features.js';
-import { companyOf, organizationSent } from './map/company.js';
+import { createOnly, readOnly, readWrite, unreadable } from './features.js';
+import { organizationOf, organizationSent } from './map/organization.js';
 import { nextOf, recordHandlers, request } from './records.js';
-import { Organization, OrganizationSearch } from './vendor/organization.js';
+import { VendorOrganization, OrganizationSearch } from './vendor/organization.js';
 
 /** The most hits on one page of a search. */
 const maxSearch = 100;
 
-const handlers = recordHandlers<Organization, Company, CompanyUpdate>({
-  objectType: 'company',
+const handlers = recordHandlers<VendorOrganization, Organization, OrganizationUpdate>({
+  objectType: 'organization',
   path: 'organizations',
-  schema: Organization,
-  read: companyOf,
+  schema: VendorOrganization,
+  read: organizationOf,
   sent: organizationSent,
 });
 
@@ -37,7 +37,7 @@ async function namesMatching(ctx: CallContext, { value, cursor, pageSize }: Sear
     limit: String(Math.min(pageSize ?? maxSearch, maxSearch)),
     ...(cursor === undefined ? {} : { cursor }),
   };
-  const sent = { ...request(ctx, 'company.search', 'organizations/search'), query };
+  const sent = { ...request(ctx, 'organization.search', 'organizations/search'), query };
   const got = await ctx.http.json(sent, OrganizationSearch, classify);
   if (!got.ok) return got;
   const name = normalizeName(value);
@@ -46,13 +46,13 @@ async function namesMatching(ctx: CallContext, { value, cursor, pageSize }: Sear
   return { ok: true, value: { ids, next: nextOf(got.value.value.additional_data?.next_cursor) } } as const;
 }
 
-async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<Company>>> {
-  if (query.field !== 'name') return fail('unsupported', 'This CRM searches companies by name only.');
+async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<Organization>>> {
+  if (query.field !== 'name') return fail('unsupported', 'This CRM searches organizations by name only.');
   const matched = await namesMatching(ctx, query);
   return matched.ok ? handlers.found(ctx, matched.value) : matched;
 }
 
-export const companies: ObjectHandler<Company, CompanyCreate, CompanyUpdate> = {
+export const organizations: ObjectHandler<Organization, OrganizationCreate, OrganizationUpdate> = {
   list: handlers.list,
   get: (ctx, id, { fields }) => handlers.get(ctx, id, fields),
   create: handlers.create,
@@ -62,8 +62,9 @@ export const companies: ObjectHandler<Company, CompanyCreate, CompanyUpdate> = {
   search,
 };
 
-/** What companies support. */
-export const companyFeatures: FeatureOf<'company'> = {
+/** What organizations support. */
+export const organizationFeatures: FeatureOf<'organization'> = {
+  types: [{ key: 'company', label: 'Company' }],
   modifiedSince: 'reliable',
   searchFields: ['name'],
   searchConsistency: 'eventual',
@@ -72,6 +73,7 @@ export const companyFeatures: FeatureOf<'company'> = {
   deletion: 'recoverable',
   deletedWindowDays: recentDays,
   fields: {
+    type: createOnly,
     name: { ...readWrite, requiredOnCreate: true, clearable: false },
     // Pipedrive has no field for the domain. It is read from the website and written to it.
     domain: { ...readWrite, writtenThrough: 'website' },
@@ -80,7 +82,7 @@ export const companyFeatures: FeatureOf<'company'> = {
     description: unreadable,
     employeeCount: { ...readWrite, clearable: false },
     annualRevenue: unreadable,
-    parentCompanyId: unreadable,
+    parentOrganizationId: unreadable,
     ownerId: { ...readWrite, clearable: false },
     emails: unreadable,
     phones: unreadable,

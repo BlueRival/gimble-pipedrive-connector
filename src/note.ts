@@ -69,7 +69,7 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = {
   listDeleted: deletedOf({ item: 'note' }),
 };
 
-/** What notes support: a body kept as HTML, one author, and at most one contact, company, deal and lead. */
+/** What notes support: a body kept as HTML, one author, and at most one contact, organization, deal and lead. */
 export const noteFeatures: FeatureOf<'note'> = {
   // A note changed while a sync pages moves to the end, so the offset pages after it can skip one.
   modifiedSince: 'best_effort',
@@ -80,7 +80,7 @@ export const noteFeatures: FeatureOf<'note'> = {
   deletedWindowDays: recentDays,
   maxLinks: {
     contact: 1,
-    company: 1,
+    organization: 1,
     deal: 1,
     lead: 1,
     user: 0,

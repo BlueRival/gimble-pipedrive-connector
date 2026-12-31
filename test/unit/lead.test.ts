@@ -63,7 +63,7 @@ const read = {
   firstName: 'Ada',
   lastName: 'Lovelace',
   ownerId: '77',
-  companyName: 'Example Co',
+  organizationName: 'Example Co',
   source: 'API',
   emails: [{ address: 'ada@example.com', kind: 'work', primary: true }],
   phones: [{ number: '+1 555 0100', kind: 'home', primary: true }],
@@ -104,7 +104,7 @@ describe('leads: reading', () => {
       converted: true,
       convertedDealId: '701',
       convertedContactId: '601',
-      convertedCompanyId: '512',
+      convertedOrganizationId: '512',
       status: 'archived',
     });
   });
@@ -119,7 +119,7 @@ describe('leads: reading', () => {
         firstName: undefined,
         lastName: undefined,
         ownerId: undefined,
-        companyName: undefined,
+        organizationName: undefined,
         emails: [],
         phones: [],
       },
@@ -215,7 +215,7 @@ describe('leads: writing', () => {
         firstName: 'Ada',
         lastName: 'Lovelace',
         ownerId: id('77'),
-        companyName: 'Example Co',
+        organizationName: 'Example Co',
         emails: [{ address: 'ada@example.com', kind: 'work', primary: true }],
         customFields: {
           [sizeKey]: { type: 'text', value: 'Large' },
@@ -255,7 +255,7 @@ describe('leads: writing', () => {
     });
   });
 
-  it('creates only the person and the lead when no company name is given, titled with the name given', async () => {
+  it('creates only the person and the lead without an organization name, titled with the name given', async () => {
     const { ctx, sent } = run([
       one(person(601, { first_name: '', name: 'Lovelace' })),
       one(lead({ organization_id: null })),
@@ -275,11 +275,11 @@ describe('leads: writing', () => {
       ...http,
       json: async (...args) => (++calls === at ? down : http.json(...args)),
     });
-    const changes = { firstName: 'Ada', companyName: 'Example Co' };
+    const changes = { firstName: 'Ada', organizationName: 'Example Co' };
     const atPerson = await leads.create?.(callContext(failAt(2)), changes);
     expect(atPerson).toMatchObject({
       ok: false,
-      error: { code: 'unavailable', partial: [{ objectType: 'company', id: '512' }] },
+      error: { code: 'unavailable', partial: [{ objectType: 'organization', id: '512' }] },
     });
     calls = 0;
     const second = fakeHttp(answers);
@@ -291,7 +291,7 @@ describe('leads: writing', () => {
       ok: false,
       error: {
         partial: [
-          { objectType: 'company', id: '512' },
+          { objectType: 'organization', id: '512' },
           { objectType: 'contact', id: '601' },
         ],
       },
@@ -308,7 +308,7 @@ describe('leads: writing', () => {
       many([org(512, 'Example Group')]),
     ]);
     const got = await leads.update?.(ctx, id(leadId), {
-      changes: LeadUpdate.parse({ firstName: 'Augusta', companyName: 'Example Group', ownerId: '78' }),
+      changes: LeadUpdate.parse({ firstName: 'Augusta', organizationName: 'Example Group', ownerId: '78' }),
       options: {},
     });
     expect(sent.map(({ method, url }) => `${method} ${url}`)).toEqual([
@@ -322,12 +322,12 @@ describe('leads: writing', () => {
     expect(sent[1]?.body).toEqual({ kind: 'json', value: { name: 'Example Group' } });
     expect(sent[2]?.body).toEqual({ kind: 'json', value: { first_name: 'Augusta' } });
     expect(sent[3]?.body).toEqual({ kind: 'json', value: { owner_id: 78 } });
-    expect(got?.ok && got.value.companyName).toBe('Example Group');
+    expect(got?.ok && got.value.organizationName).toBe('Example Group');
   });
 
-  it('unlinks the organization to clear the company name, and touches neither person nor organization', async () => {
+  it('unlinks the organization to clear its name, and touches neither person nor organization', async () => {
     const { ctx, sent } = run([one(lead()), one(lead({ organization_id: null })), many([person(601)])]);
-    await leads.update?.(ctx, id(leadId), { changes: {}, options: { clear: ['companyName'] } });
+    await leads.update?.(ctx, id(leadId), { changes: {}, options: { clear: ['organizationName'] } });
     expect(sent.map(({ method, url }) => `${method} ${url}`).slice(0, 2)).toEqual([
       `GET ${v1}/leads/${leadId}`,
       `PATCH ${v1}/leads/${leadId}`,
@@ -346,7 +346,10 @@ describe('leads: writing', () => {
       many([person(603)]),
       many([org(513)]),
     ]);
-    await leads.update?.(ctx, id(leadId), { changes: { companyName: 'Example Co', lastName: 'Byron' }, options: {} });
+    await leads.update?.(ctx, id(leadId), {
+      changes: { organizationName: 'Example Co', lastName: 'Byron' },
+      options: {},
+    });
     expect(sent.map(({ method, url }) => `${method} ${url}`).slice(0, 4)).toEqual([
       `GET ${v1}/leads/${leadId}`,
       `POST ${v2}/organizations`,
@@ -379,7 +382,7 @@ describe('leads: failures', () => {
   const unreadable = { ok: false, error: { code: 'response_invalid' } };
 
   it.each([
-    { at: 'the organization', bodies: [], changes: { firstName: 'Ada', companyName: 'Example Co' }, calls: 1 },
+    { at: 'the organization', bodies: [], changes: { firstName: 'Ada', organizationName: 'Example Co' }, calls: 1 },
     { at: 'the person, with nothing made before it', bodies: [], changes: { lastName: 'Byron' }, calls: 1 },
     { at: 'a check of the owner id', bodies: [], changes: { lastName: 'Byron', ...badOwner }, calls: 0 },
     { at: 'a check of a custom field', bodies: [], changes: { lastName: 'Byron', ...badCustom }, calls: 0 },
@@ -393,7 +396,7 @@ describe('leads: failures', () => {
 
   it.each([
     { at: 'the read of the lead', bodies: [], changes: { firstName: 'Ada' }, calls: 1 },
-    { at: 'the organization', bodies: [one(lead())], changes: { companyName: 'Example Co' }, calls: 2 },
+    { at: 'the organization', bodies: [one(lead())], changes: { organizationName: 'Example Co' }, calls: 2 },
     { at: 'the person', bodies: [one(lead())], changes: { firstName: 'Ada' }, calls: 2 },
     { at: 'a new person', bodies: [one(lead({ person_id: null }))], changes: { firstName: 'Ada' }, calls: 2 },
     { at: 'the lead', bodies: [one(lead())], changes: { ownerId: '78' }, calls: 2 },
@@ -448,7 +451,7 @@ describe('leads: edges', () => {
     expect(await leads.list?.(run([{ ...page([]), data: null }]).ctx, {})).toEqual({ ok: true, value: { items: [] } });
     const got = await leads.get?.(run([one(lead()), empty, empty]).ctx, id(leadId), {});
     expect(got).toMatchObject({ ok: true, value: { emails: [], phones: [] } });
-    expect(got?.ok && got.value.companyName).toBeUndefined();
+    expect(got?.ok && got.value.organizationName).toBeUndefined();
   });
 
   it('names a lead without a title by its person, and one with neither by its id', async () => {

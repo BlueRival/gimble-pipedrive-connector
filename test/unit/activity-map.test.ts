@@ -21,7 +21,7 @@ const activity = (changes: object = {}) =>
     ...changes,
   });
 const at = (text: string) => Instant.parse(text);
-const company = { objectType: 'company', id: RemoteId.parse('3') } as const;
+const organization = { objectType: 'organization', id: RemoteId.parse('3') } as const;
 
 describe('activities: kinds', () => {
   it('reads call and meeting as their own kinds, and every other type as a task', () => {
@@ -35,7 +35,7 @@ describe('activities: kinds', () => {
 });
 
 describe('activities: reading', () => {
-  it('reads the shared fields, with the contacts first and then the company, deal and lead', () => {
+  it('reads the shared fields, with the contacts first and then the organization, deal and lead', () => {
     const raw = activity({
       note: '<p>Call back</p>',
       participants: [
@@ -58,7 +58,7 @@ describe('activities: reading', () => {
       links: [
         { objectType: 'contact', id: '7' },
         { objectType: 'contact', id: '8' },
-        { objectType: 'company', id: '3' },
+        { objectType: 'organization', id: '3' },
         { objectType: 'deal', id: '4' },
         { objectType: 'lead', id: 'a1b2' },
       ],
@@ -155,7 +155,7 @@ describe('activities: writing', () => {
     const links = [
       { objectType: 'contact', id: RemoteId.parse('7') },
       { objectType: 'contact', id: RemoteId.parse('8') },
-      company,
+      organization,
       { objectType: 'deal', id: RemoteId.parse('4') },
       { objectType: 'lead', id: RemoteId.parse('a1b2') },
     ] as const;
@@ -186,7 +186,7 @@ describe('activities: writing', () => {
   });
 
   it('empties the links not given when links are given, and leaves them when they are not', () => {
-    expect(taskSent({ links: [company] }, view, { clear: [] })).toEqual({
+    expect(taskSent({ links: [organization] }, view, { clear: [] })).toEqual({
       ok: true,
       value: { participants: [], org_id: 3, deal_id: null, lead_id: null },
     });
@@ -202,7 +202,7 @@ describe('activities: writing', () => {
 
   it('refuses an id Pipedrive cannot hold, naming the link', () => {
     for (const objectType of ['deal', 'contact'] as const) {
-      const sent = taskSent({ links: [company, { objectType, id: RemoteId.parse('x') }] }, view, { clear: [] });
+      const sent = taskSent({ links: [organization, { objectType, id: RemoteId.parse('x') }] }, view, { clear: [] });
       expect(sent).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'links.1' }] } });
     }
   });

@@ -18,7 +18,7 @@ const list = async (...bodies: readonly object[]) => {
 };
 
 describe('leads: where they came from and what they became', () => {
-  it('reads the source, and the website of the company', async () => {
+  it('reads the source, and the website of the organization', async () => {
     const { got, sent } = await list(page([lead('a'), lead('b', { origin: '', organization_id: null })]), page([org]));
     const [linked, alone] = got?.ok ? got.value.items : [];
     expect(linked).toMatchObject({ source: 'WebForms', website: 'https://example.com' });

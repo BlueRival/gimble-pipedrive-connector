@@ -36,7 +36,7 @@ const dealCleared: UnifiedFields = {
   probability: 'probability',
   expected_close_date: 'closeDate',
   lost_reason: 'lostReason',
-  org_id: 'companyId',
+  org_id: 'organizationId',
   person_id: 'contactIds',
 };
 /** Pipedrive refuses null for these. */
@@ -92,7 +92,7 @@ export function dealOf(deal: VendorDeal, view: View): Deal {
     ...entry('amount', amountOf(deal, view)),
     ...entry('probability', decimalOf(deal.probability)),
     ...entry('lostReason', filled(deal.lost_reason)),
-    ...entry('companyId', remoteIdOf(deal.org_id)),
+    ...entry('organizationId', remoteIdOf(deal.org_id)),
     ...entry('ownerId', remoteIdOf(deal.owner_id)),
     ...entry('source', filled(deal.origin)),
     pipelineId: RemoteId.parse(String(deal.pipeline_id)),
@@ -148,7 +148,7 @@ function plainSent({ name, amount, probability, closeDate }: DealUpdate): JsonOb
 export function dealSent(changes: DealUpdate, _view: View, clear: readonly string[]): Outcome<JsonObject> {
   return joinParts(clearedSent(dealCleared, clear, emptyDeal), [
     { ok: true, value: plainSent(changes) },
-    idPart('companyId', 'org_id', changes.companyId),
+    idPart('organizationId', 'org_id', changes.organizationId),
     idPart('ownerId', 'owner_id', changes.ownerId),
     idPart('pipelineId', 'pipeline_id', changes.pipelineId),
     stageSent(changes.stageId, changes.pipelineId),
