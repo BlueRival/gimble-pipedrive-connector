@@ -5,7 +5,7 @@
     "firstName": "Ann",
     "lastName": "Example",
     "ownerId": "77",
-    "companyId": "512",
+    "organizationId": "512",
     "emails": [
       {
         "address": "ann@example.com",

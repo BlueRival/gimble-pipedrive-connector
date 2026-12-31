@@ -54,8 +54,8 @@ export const leads: LeadHandler = {
 };
 
 /**
- * What leads support. A lead keeps its name and contact points on the person it links to, and its company name on the
- * organization; its title is set from the name when it is made.
+ * What leads support. A lead keeps its name and contact points on the person it links to, and its organization name on
+ * the organization; its title is set from the name when it is made.
  */
 export const leadFeatures: FeatureOf<'lead'> = {
   // A lead changed while a sync pages moves to the end, so the offset pages after it can skip one.
@@ -73,7 +73,7 @@ export const leadFeatures: FeatureOf<'lead'> = {
     lastName: { ...readWrite, clearable: false },
     title: readOnly,
     ownerId: { ...readWrite, clearable: false },
-    companyName: readWrite,
+    organizationName: readWrite,
     website: readOnly,
     source: readOnly,
     leadStatus: unreadable,
@@ -83,7 +83,7 @@ export const leadFeatures: FeatureOf<'lead'> = {
     converted: readOnly,
     convertedAt: readOnly,
     convertedContactId: readOnly,
-    convertedCompanyId: readOnly,
+    convertedOrganizationId: readOnly,
     convertedDealId: readOnly,
     status: readOnly,
   },

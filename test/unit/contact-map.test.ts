@@ -60,7 +60,7 @@ describe('contactOf', () => {
       lastName: 'Name',
       title: 'Manager',
       ownerId: '1',
-      companyId: '1',
+      organizationId: '1',
       birthday: '2000-12-31',
       createdAt: '2021-01-01T00:00:00Z',
       status: 'active',
@@ -147,7 +147,7 @@ describe('contactOf', () => {
     });
     expect(contact).not.toHaveProperty('birthday');
     expect(contact).not.toHaveProperty('title');
-    expect(contact).not.toHaveProperty('companyId');
+    expect(contact).not.toHaveProperty('organizationId');
     expect(contact).not.toHaveProperty('ownerId');
     expect(contact.addresses).toEqual([]);
   });
@@ -174,16 +174,16 @@ describe('personSent', () => {
     });
   });
 
-  it('sends the owner and custom fields, and clears the owner and company with null', () => {
+  it('sends the owner and custom fields, and clears the owner and organization with null', () => {
     const changes = { ownerId: '7', customFields: { ['a'.repeat(40)]: { type: 'text', value: 'x' } } };
-    expect(sent(changes, ['ownerId', 'companyId'])).toEqual({
+    expect(sent(changes, ['ownerId', 'organizationId'])).toEqual({
       ok: true,
       value: { owner_id: 7, org_id: null, custom_fields: { ['a'.repeat(40)]: 'x' } },
     });
   });
 
-  it('refuses a company id that is not a Pipedrive id', () => {
-    expect(sent({ companyId: 'abc' })).toMatchObject({ ok: false, error: { code: 'validation_failed' } });
+  it('refuses an organization id that is not a Pipedrive id', () => {
+    expect(sent({ organizationId: 'abc' })).toMatchObject({ ok: false, error: { code: 'validation_failed' } });
   });
 
   it('sends both name parts on a create, and only those given on an update', () => {

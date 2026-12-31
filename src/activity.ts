@@ -144,9 +144,9 @@ export const meetings = handlers<Meeting, MeetingCreate, MeetingUpdate>({
   sent: meetingSent,
 });
 
-/** The links an activity can have: any number of contacts, and at most one company, deal and lead. */
+/** The links an activity can have: any number of contacts, and at most one organization, deal and lead. */
 const maxLinks = {
-  company: 1,
+  organization: 1,
   deal: 1,
   lead: 1,
   user: 0,

@@ -58,7 +58,7 @@ The scopes are set in the Developer Hub, not by the connector. For everything th
 | Scope             | What needs it                   |
 | ----------------- | ------------------------------- |
 | `users:read`      | Users.                          |
-| `contacts:full`   | Companies and contacts.         |
+| `contacts:full`   | Organizations and contacts.     |
 | `deals:full`      | Deals and pipelines, and notes. |
 | `leads:full`      | Leads.                          |
 | `activities:full` | Tasks, calls and meetings.      |
@@ -144,30 +144,31 @@ replaces all of these, so pass every limit of your plan.
 - Users: list, get and search by exact email address (active users only), read only. A list holds every user in one page. A user who is not active is an archived user,
   and is listed only when `includeArchived` is set. Pipedrive keeps a user's full name only, so `firstName` and
   `lastName` are not read.
-- Companies (Pipedrive organizations): list, get, create, update, delete, and search by exact name. Name, website,
-  industry, employee count, owner and address can be read and written; a company has at most one address. The
+- The `type` of every organization is `company`.
+- Organizations (Pipedrive organizations): list, get, create, update, delete, and search by exact name. Name, website,
+  industry, employee count, owner and address can be read and written; an organization has at most one address. The
   domain is that of the website, and a domain that is written becomes the website: Pipedrive has one field for both.
-  Description, parent company, emails, phones and annual revenue are not read. Lists of changes take whole seconds,
+  Description, parent organization, emails, phones and annual revenue are not read. Lists of changes take whole seconds,
   oldest first. Search is not case sensitive in Pipedrive; the connector keeps only names that match exactly.
 - Contacts (Pipedrive persons): list, get, create, update, delete, and search by exact email, phone or name. First and
-  last name, owner, company, emails and phones can be read and written. Title, birthday and postal address are read
+  last name, owner, organization, emails and phones can be read and written. Title, birthday and postal address are read
   only: Pipedrive takes them only from accounts with contact sync turned on. The full name is read only; a new contact
   needs a first or last name. The kinds of emails and phones are kept as
   Pipedrive labels: a personal email has the label `home`, and a label that is no kind reads as `other`. Only the
   first email and the first phone marked primary are read as primary.
 - Leads: list, get, create, update, delete, convert, and search by email, phone and exact name (the lead's title). A search by
   email or phone finds the leads of each contact that has it, one contact per page. A Pipedrive lead holds
-  a title, an owner and links to one contact and one company, so a lead's names, emails, phones and title come from its
-  contact and its company name from its company. First and last name, owner, company name, emails and phones can be
-  written: a create makes the company (when a company name is given), the contact and the lead, in that order, and an
-  update changes the linked contact and company, or makes and links them when the lead has none. If a step of a create
+  a title, an owner and links to one contact and one organization, so a lead's names, emails, phones and title come from its
+  contact and its organization name from its organization. First and last name, owner, organization name, emails and phones can be
+  written: a create makes the organization (when an organization name is given), the contact and the lead, in that order, and an
+  update changes the linked contact and organization, or makes and links them when the lead has none. If a step of a create
   fails, the error lists what was already made. Name, address, conversion state and the ids of the converted records are
-  read only; so are the company's website, the source and the time of the conversion. Lead
+  read only; so are the organization's website, the source and the time of the conversion. Lead
   status is not read: a Pipedrive lead can have several labels. Custom fields are the custom deal fields.
   With `includeArchived`, the archived leads follow the others in the same list. A list of changes may miss a lead that
   changes while the list is read; read the list again to catch it.
 - Deals: list, get, create, update, delete, list deleted, and search by exact name. Name, amount, probability, expected close date,
-  lost reason, company, owner, pipeline, stage and one contact can be read and written. Source, outcome, close time and
+  lost reason, organization, owner, pipeline, stage and one contact can be read and written. Source, outcome, close time and
   archived status are read only. Each pipeline lists a won and a lost stage, `won:<pipeline id>` and
   `lost:<pipeline id>`: moving a deal to one of them closes it as won or lost and keeps its real stage, and moving it
   to a real stage opens it again. While a deal is open its close date is the expected one; once closed it is the day it closed. With
@@ -177,19 +178,19 @@ replaces all of these, so pass every limit of your plan.
   probability, and the won and lost stages described above. The default pipeline is the first one in Pipedrive's
   order. An account with more than 500 pipelines or more than 500 stages gets `unsupported`. Pipedrive
   leaves deleted pipelines and stages out of its lists.
-- Deleted companies, contacts, tasks, calls, meetings and notes are listed for 28 days after the delete, each with the
+- Deleted organizations, contacts, tasks, calls, meetings and notes are listed for 28 days after the delete, each with the
   time of the delete. A record merged into another is listed as deleted, without the id of the other. A record can
   appear on two pages. Deleted leads cannot be listed.
 - Tasks, calls and meetings (Pipedrive activities of type `call`, `meeting` and every other type, which reads as a
   task): list, get, create, update and delete. Subject, body (the note), owner, links, the task's due time, priority and done
   state, the call's time, length and outcome, and the meeting's start, end, all-day flag, location and attendees can be read
   and written; a task's completion time is read only. A task's priority goes by
-  Pipedrive's options High, Medium (the normal one) and Low. An activity links at most one company, one deal and one lead,
+  Pipedrive's options High, Medium (the normal one) and Low. An activity links at most one organization, one deal and one lead,
   and any number of contacts. Times and lengths are whole minutes. An all-day meeting lasts one day. Lists hold only
   activities of their own kind, so a page may come back with fewer items than asked for.
 - Notes: list, get, create, update and delete. The body, which Pipedrive keeps as HTML, is written as plain text and read
   as both. The author can be read and written. A note links at
-  most one contact, one company, one deal and one lead, and at least one of them. A list of changes may miss a note that
+  most one contact, one organization, one deal and one lead, and at least one of them. A list of changes may miss a note that
   changes while the list is read; read the list again to catch it.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
   as custom fields but not written. Address, time and range fields are not converted. An amount without a currency gets the currency of the signed-in

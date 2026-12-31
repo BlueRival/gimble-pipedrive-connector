@@ -33,7 +33,11 @@ const run = (bodies: readonly object[]) => {
   return { ctx, sent };
 };
 const convert = (ctx: CallContext, input: LeadConvert, id = leadId) => leads.convert?.(ctx, RemoteId.parse(id), input);
-const linked: LeadConvert = { contact: { mode: 'create' }, company: { mode: 'create' }, deal: { name: 'Ann Example' } };
+const linked: LeadConvert = {
+  contact: { mode: 'create' },
+  organization: { mode: 'create' },
+  deal: { name: 'Ann Example' },
+};
 const calls = (sent: ReturnType<typeof run>['sent']) =>
   sent.map(({ method, url, body, retrySafe }) => ({
     method,
@@ -47,7 +51,7 @@ describe('leads: convert', () => {
     const { ctx, sent } = run([one(lead()), started, status('not_started'), status('running'), done]);
     expect(await convert(ctx, linked)).toEqual({
       ok: true,
-      value: { contactId: '601', companyId: '512', dealId: '901' },
+      value: { contactId: '601', organizationId: '512', dealId: '901' },
     });
     expect(calls(sent)).toEqual([
       { method: 'GET', url: `${v1}/leads/${leadId}`, body: undefined, retrySafe: true },
@@ -65,7 +69,7 @@ describe('leads: convert', () => {
     const { ctx, sent } = run([one(lead()), one(lead()), started, done]);
     const input: LeadConvert = {
       contact: { mode: 'existing', id: RemoteId.parse('602') },
-      company: { mode: 'existing', id: RemoteId.parse('513') },
+      organization: { mode: 'existing', id: RemoteId.parse('513') },
       deal: {
         name: 'Big order',
         stageId: RemoteId.parse('5'),
@@ -76,7 +80,7 @@ describe('leads: convert', () => {
     };
     expect(await convert(ctx, input)).toEqual({
       ok: true,
-      value: { contactId: '602', companyId: '513', dealId: '901' },
+      value: { contactId: '602', organizationId: '513', dealId: '901' },
     });
     expect(calls(sent).slice(1, 3)).toEqual([
       {
@@ -102,9 +106,9 @@ describe('leads: convert', () => {
     expect(calls(sent)[1]).toMatchObject({ method: 'POST', body: { pipeline_id: 2 } });
   });
 
-  it('unlinks the organization when the deal is to have no company', async () => {
+  it('unlinks the organization when the deal is to have no organization', async () => {
     const { ctx, sent } = run([one(lead()), one(lead()), started, done]);
-    expect(await convert(ctx, { ...linked, company: { mode: 'none' } })).toEqual({
+    expect(await convert(ctx, { ...linked, organization: { mode: 'none' } })).toEqual({
       ok: true,
       value: { contactId: '601', dealId: '901' },
     });
@@ -113,7 +117,7 @@ describe('leads: convert', () => {
 
   it('leaves the organization out of the result when the lead has none and none is asked for', async () => {
     const { ctx, sent } = run([one(lead({ organization_id: null })), started, done]);
-    expect(await convert(ctx, { ...linked, company: { mode: 'none' } })).toEqual({
+    expect(await convert(ctx, { ...linked, organization: { mode: 'none' } })).toEqual({
       ok: true,
       value: { contactId: '601', dealId: '901' },
     });
@@ -122,19 +126,23 @@ describe('leads: convert', () => {
 
   it('leaves the lead as it stands when no deal is given', async () => {
     const { ctx, sent } = run([one(lead({ title: null })), started, done]);
-    const input = { contact: { mode: 'create' }, company: { mode: 'create' } } as const;
+    const input = { contact: { mode: 'create' }, organization: { mode: 'create' } } as const;
     expect(await convert(ctx, input)).toEqual({
       ok: true,
-      value: { contactId: '601', companyId: '512', dealId: '901' },
+      value: { contactId: '601', organizationId: '512', dealId: '901' },
     });
     expect(sent).toHaveLength(3);
   });
 
   it.each([
     { at: 'contact.mode', input: linked, current: { person_id: null } },
-    { at: 'company.mode', input: linked, current: { organization_id: null } },
+    { at: 'organization.mode', input: linked, current: { organization_id: null } },
     { at: 'contact.id', input: { ...linked, contact: { mode: 'existing', id: RemoteId.parse('x') } }, current: {} },
-    { at: 'company.id', input: { ...linked, company: { mode: 'existing', id: RemoteId.parse('y') } }, current: {} },
+    {
+      at: 'organization.id',
+      input: { ...linked, organization: { mode: 'existing', id: RemoteId.parse('y') } },
+      current: {},
+    },
     { at: 'ownerId', input: { ...linked, ownerId: RemoteId.parse('z') }, current: {} },
     { at: 'deal.stageId', input: { ...linked, deal: { name: 'D', stageId: RemoteId.parse('won:1') } }, current: {} },
     { at: 'deal.stageId', input: { ...linked, deal: { name: 'D', stageId: RemoteId.parse('s') } }, current: {} },

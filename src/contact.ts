@@ -53,7 +53,7 @@ export const contactFeatures: FeatureOf<'contact'> = {
     lastName: { ...readWrite, clearable: false },
     title: readOnly,
     ownerId: { ...readWrite, clearable: false },
-    companyId: readWrite,
+    organizationId: readWrite,
     birthday: readOnly,
     emails: { ...readWrite, clearable: false },
     phones: { ...readWrite, clearable: false },

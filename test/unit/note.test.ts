@@ -46,7 +46,7 @@ describe('notes: reading', () => {
         ownerId: '77',
         links: [
           { objectType: 'contact', id: '601' },
-          { objectType: 'company', id: '512' },
+          { objectType: 'organization', id: '512' },
           { objectType: 'deal', id: '701' },
           { objectType: 'lead', id: 'adf21080-0e10-11eb-879b-05d71fb426ec' },
         ],
@@ -130,7 +130,7 @@ describe('notes: writing', () => {
       ownerId: id('77'),
       links: [
         { objectType: 'contact', id: id('601') },
-        { objectType: 'company', id: id('512') },
+        { objectType: 'organization', id: id('512') },
         { objectType: 'deal', id: id('701') },
         { objectType: 'lead', id: id('adf21080-0e10-11eb-879b-05d71fb426ec') },
       ],
@@ -173,7 +173,7 @@ describe('notes: writing', () => {
 
   it('changes the links to exactly the ones given', async () => {
     const { ctx, sent } = run([{ success: true, data: note(910) }]);
-    const links = [{ objectType: 'company' as const, id: id('512') }];
+    const links = [{ objectType: 'organization' as const, id: id('512') }];
     await notes.update?.(ctx, id('910'), { changes: { links }, options: {} });
     const value = { person_id: null, org_id: 512, deal_id: null, lead_id: null };
     expect(sent[0]?.body).toEqual({ kind: 'json', value });

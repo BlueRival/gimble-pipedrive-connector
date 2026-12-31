@@ -8,7 +8,7 @@
     },
     "options": {
       "clear": [
-        "companyId"
+        "organizationId"
       ]
     }
   },

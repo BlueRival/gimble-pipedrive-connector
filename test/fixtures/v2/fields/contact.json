@@ -181,9 +181,9 @@
       "required": false,
       "readOnly": false,
       "referenceTo": [
-        "company"
+        "organization"
       ],
-      "unifiedField": "companyId"
+      "unifiedField": "organizationId"
     },
     {
       "objectType": "contact",

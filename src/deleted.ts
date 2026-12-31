@@ -1,4 +1,4 @@
-// The deleted contacts, companies, activities and notes, from the list of recent changes. Written from:
+// The deleted contacts, organizations, activities and notes, from the list of recent changes. Written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /recents: since_timestamp "in UTC. Format: YYYY-MM-DD
 // HH:MM:SS", items, start, limit, last_timestamp_on_page; the scope recents:read or search:read)
 // Seen in an account on 2026-12-28: the list holds deleted records too, with `active_flag` false, and `update_time` is

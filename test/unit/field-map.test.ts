@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { definitionOf } from '../../src/map/fields.js';
-import { companyUnified } from '../../src/map/company.js';
+import { organizationUnified } from '../../src/map/organization.js';
 import { VendorField } from '../../src/vendor/field.js';
 
 const vendor = (field: object) =>
   VendorField.parse({ options: null, is_custom_field: true, is_optional_response_field: false, ...field });
-const define = (field: object) => definitionOf('company', vendor(field), companyUnified);
+const define = (field: object) => definitionOf('organization', vendor(field), organizationUnified);
 const custom = (field_type: string) => define({ field_code: 'a'.repeat(40), field_name: 'Custom', field_type });
 
 describe('definitionOf', () => {
@@ -54,7 +54,7 @@ describe('definitionOf', () => {
   it('gives the lengths the docs state and the objects a reference points at', () => {
     expect(custom('varchar').maxLength).toBe(255);
     expect(custom('text').maxLength).toBe(65535);
-    expect(custom('org').referenceTo).toEqual(['company']);
+    expect(custom('org').referenceTo).toEqual(['organization']);
     expect(custom('people').referenceTo).toEqual(['contact']);
   });
 

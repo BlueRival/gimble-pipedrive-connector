@@ -4,7 +4,7 @@ import { readValue, writeValue } from '../../src/map/values.js';
 
 const field = (type: string, extra: object = {}) =>
   FieldDefinition.parse({
-    objectType: 'company',
+    objectType: 'organization',
     key: 'k',
     label: 'K',
     type,

@@ -55,7 +55,7 @@ describe('contacts: reading', () => {
     expect(got?.ok && got.value).toMatchObject({
       id: '1',
       name: 'Ann 1',
-      companyId: '5',
+      organizationId: '5',
       emails: [{ address: 'ann1@example.com', kind: 'work', primary: true }],
       customFields: { [color]: { value: 'Blue' } },
     });
@@ -75,7 +75,7 @@ describe('contacts: writing', () => {
     const { ctx, sent } = context([{ success: true, data: person(9) }]);
     const got = await contacts.create?.(ctx, {
       lastName: 'Example',
-      companyId: RemoteId.parse('5'),
+      organizationId: RemoteId.parse('5'),
       emails: [{ address: 'ann@example.com', kind: 'personal', primary: true }],
     });
     expect(sent[0]).toMatchObject({ method: 'POST', url: base, operation: 'contact.create', retrySafe: false });
@@ -94,7 +94,7 @@ describe('contacts: writing', () => {
   it('updates only the name part given, so Pipedrive keeps the other', async () => {
     const { ctx, sent } = context([{ success: true, data: person(4) }]);
     const changes = { firstName: 'Bea' };
-    const got = await contacts.update?.(ctx, RemoteId.parse('4'), { changes, options: { clear: ['companyId'] } });
+    const got = await contacts.update?.(ctx, RemoteId.parse('4'), { changes, options: { clear: ['organizationId'] } });
     expect(sent[0]).toMatchObject({ method: 'PATCH', url: `${base}/4`, operation: 'contact.update' });
     expect(sent[0]?.body).toEqual({ kind: 'json', value: { org_id: null, first_name: 'Bea' } });
     expect(got?.ok).toBe(true);

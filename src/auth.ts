@@ -1,7 +1,7 @@
 // Sign-in, token refresh, revocation and API token checks, written from:
 // https://pipedrive.readme.io/docs/marketplace-oauth-authorization (authorize, code exchange, refresh, api_domain)
 // https://pipedrive.readme.io/docs/core-api-concepts-authentication (the x-api-token header)
-// https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users/me: company id and name)
+// https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users/me: organization id and name)
 // https://pipedrive.readme.io/docs/app-uninstallation (revoke: the refresh token ends the installation)
 import { Instant } from '@gimble/core';
 import {
@@ -29,8 +29,8 @@ export function apply(credentials: Credentials) {
   return { headers: { 'x-api-token': credentials.apiKey } };
 }
 
-/** Reads the company the credentials belong to: its id becomes the tenant id. */
-async function company(ctx: AuthContext, credentials: Credentials): Promise<Outcome<SignedIn>> {
+/** Reads the organization the credentials belong to: its id becomes the tenant id. */
+async function organization(ctx: AuthContext, credentials: Credentials): Promise<Outcome<SignedIn>> {
   const request: HttpRequest = {
     method: 'GET',
     url: v1(credentials, 'users/me'),
@@ -41,7 +41,7 @@ async function company(ctx: AuthContext, credentials: Credentials): Promise<Outc
   const got = await ctx.http.json({ ...request, ...apply(credentials) }, Me, classify);
   if (!got.ok) return got;
   const { company_id: id, company_name: name } = got.value.value.data;
-  if (id === undefined) return fail('response_invalid', 'The CRM did not name the company of this sign-in.');
+  if (id === undefined) return fail('response_invalid', 'The CRM did not name the organization of this sign-in.');
   const tenant = { tenantId: String(id), attributes: {}, ...(name ? { name } : {}) };
   return { ok: true, value: SignedIn.parse({ credentials, tenant }) };
 }
@@ -108,7 +108,7 @@ const browserSignIn = (clientId: string, token: Ask): BrowserSignIn => ({
     const verifier = pkceVerifier === undefined ? {} : { code_verifier: pkceVerifier };
     const code = returned['code'] ?? '';
     const got = await token(ctx, { grant_type: 'authorization_code', code, redirect_uri: returnUrl, ...verifier });
-    return got.ok ? company(ctx, got.value) : got;
+    return got.ok ? organization(ctx, got.value) : got;
   },
 });
 
@@ -135,7 +135,7 @@ const key: DirectSignIn = {
       const issues = [{ path: apiToken.key, message: 'Enter the API token.' }];
       return fail('validation_failed', 'The API token is missing.', { issues });
     }
-    return company(ctx, Credentials.parse({ kind: 'api_key', apiKey, attributes: {} }));
+    return organization(ctx, Credentials.parse({ kind: 'api_key', apiKey, attributes: {} }));
   },
 };
 

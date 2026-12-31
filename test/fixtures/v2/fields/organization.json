@@ -153,7 +153,7 @@
   ],
   "definitions": [
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "name",
       "label": "Name",
       "type": "text",
@@ -164,7 +164,7 @@
       "unifiedField": "name"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "owner_id",
       "label": "Owner",
       "type": "user",
@@ -174,7 +174,7 @@
       "unifiedField": "ownerId"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address",
       "label": "Address",
       "type": "unsupported",
@@ -184,7 +184,7 @@
       "unifiedField": "addresses"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "website",
       "label": "Website",
       "type": "text",
@@ -195,7 +195,7 @@
       "unifiedField": "website"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "linkedin",
       "label": "LinkedIn profile",
       "type": "text",
@@ -205,7 +205,7 @@
       "maxLength": 255
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "industry",
       "label": "Industry",
       "type": "enum",
@@ -222,7 +222,7 @@
       "unifiedField": "industry"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "employee_count",
       "label": "Number of employees",
       "type": "number",
@@ -232,7 +232,7 @@
       "unifiedField": "employeeCount"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
       "label": "Tier note",
       "type": "text",
@@ -242,7 +242,7 @@
       "maxLength": 255
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
       "label": "Seats",
       "type": "number",
@@ -251,7 +251,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
       "label": "Renewal date",
       "type": "date",
@@ -260,7 +260,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
       "label": "Segment",
       "type": "enum",
@@ -281,7 +281,7 @@
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
       "label": "Regions",
       "type": "multi_enum",

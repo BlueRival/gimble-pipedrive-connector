@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CompanyCreate, CompanyUpdate, FieldDefinition } from '@gimble/core';
+import { OrganizationCreate, OrganizationUpdate, FieldDefinition } from '@gimble/core';
 import { TenantSettings } from '@gimble/core/connector';
-import { companyOf, organizationSent } from '../../src/map/company.js';
+import { organizationOf, organizationSent } from '../../src/map/organization.js';
 import { readCustom } from '../../src/map/record.js';
-import { Organization } from '../../src/vendor/organization.js';
+import { VendorOrganization } from '../../src/vendor/organization.js';
 
 const hash = (letter: string) => letter.repeat(40);
 const field = (key: string, type: string, extra: object = {}) =>
   FieldDefinition.parse({
-    objectType: 'company',
+    objectType: 'organization',
     key,
     label: key,
     type,
@@ -60,9 +60,9 @@ const sample = {
   employee_count: 10,
   custom_fields: {},
 };
-const read = (changes: object) => companyOf(Organization.parse({ ...sample, ...changes }), view);
+const read = (changes: object) => organizationOf(VendorOrganization.parse({ ...sample, ...changes }), view);
 
-describe('companyOf', () => {
+describe('organizationOf', () => {
   it('maps the docs sample', () => {
     expect(read({})).toEqual({
       id: '1',
@@ -87,13 +87,14 @@ describe('companyOf', () => {
       ],
       emails: [],
       phones: [],
+      type: 'company',
       status: 'active',
       customFields: { linkedin: { type: 'url', value: 'https://linkedin.com/company' } },
     });
   });
 
   it('leaves out what is empty, and reads an address that has only its full text', () => {
-    const company = read({
+    const organization = read({
       update_time: null,
       website: '',
       industry: null,
@@ -102,11 +103,11 @@ describe('companyOf', () => {
       linkedin: null,
       address: { value: '1 Example Way, Springfield' },
     });
-    expect(company).not.toHaveProperty('updatedAt');
-    expect(company).not.toHaveProperty('website');
-    expect(company).not.toHaveProperty('industry');
-    expect(company).not.toHaveProperty('ownerId');
-    expect(company.addresses).toEqual([{ kind: 'other', line1: '1 Example Way, Springfield' }]);
+    expect(organization).not.toHaveProperty('updatedAt');
+    expect(organization).not.toHaveProperty('website');
+    expect(organization).not.toHaveProperty('industry');
+    expect(organization).not.toHaveProperty('ownerId');
+    expect(organization.addresses).toEqual([{ kind: 'other', line1: '1 Example Way, Springfield' }]);
     expect(read({ address: null }).addresses).toEqual([]);
     expect(read({ address: { value: '' } }).addresses).toEqual([]);
   });
@@ -151,9 +152,10 @@ describe('companyOf', () => {
   });
 });
 
-const create = (input: object) => organizationSent(CompanyCreate.parse({ name: 'Example Co', ...input }), view, []);
+const create = (input: object) =>
+  organizationSent(OrganizationCreate.parse({ name: 'Example Co', ...input }), view, []);
 const update = (input: object, clear: readonly string[] = []) =>
-  organizationSent(CompanyUpdate.parse(input), view, clear);
+  organizationSent(OrganizationUpdate.parse(input), view, clear);
 
 describe('organizationSent', () => {
   it('sends each field, with the full address text the docs ask for', () => {

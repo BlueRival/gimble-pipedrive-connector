@@ -31,14 +31,14 @@ function contactOf(current: VendorLead, contact: LeadConvert['contact']): Outcom
 }
 
 /** The id of the organization the deal is to have, or undefined for none. */
-function companyOf(current: VendorLead, company: LeadConvert['company']): Outcome<string | undefined> {
-  if (company.mode === 'existing') return { ok: true, value: company.id };
-  if (company.mode === 'none') return { ok: true, value: undefined };
+function organizationOf(current: VendorLead, organization: LeadConvert['organization']): Outcome<string | undefined> {
+  if (organization.mode === 'existing') return { ok: true, value: organization.id };
+  if (organization.mode === 'none') return { ok: true, value: undefined };
   // Every other mode is a compile error here, so a new mode cannot fall through to the linked organization.
-  company satisfies { readonly mode: 'create' };
+  organization satisfies { readonly mode: 'create' };
   const id = current.organization_id;
   if (id !== null && id !== undefined) return { ok: true, value: String(id) };
-  return invalid('company.mode', 'The lead has no organization. Give an existing one, or none.');
+  return invalid('organization.mode', 'The lead has no organization. Give an existing one, or none.');
 }
 
 /** The stage or the pipeline the deal goes to. A conversion makes an open deal. */
@@ -60,12 +60,12 @@ function planOf(current: VendorLead, input: LeadConvert): Outcome<Plan> {
   const { deal } = input;
   const contactId = contactOf(current, input.contact);
   if (!contactId.ok) return contactId;
-  const companyId = companyOf(current, input.company);
-  if (!companyId.ok) return companyId;
+  const organizationId = organizationOf(current, input.organization);
+  if (!organizationId.ok) return organizationId;
   const wanted = joinParts({ organization_id: null }, [
     { ok: true, value: entry('title', deal?.name) },
     idPart('contact.id', 'person_id', contactId.value),
-    idPart('company.id', 'organization_id', companyId.value),
+    idPart('organization.id', 'organization_id', organizationId.value),
     idPart('ownerId', 'owner_id', input.ownerId),
     { ok: true, value: entry('expected_close_date', deal?.closeDate) },
   ]);
@@ -73,7 +73,7 @@ function planOf(current: VendorLead, input: LeadConvert): Outcome<Plan> {
   const place = placePart(deal ?? {});
   if (!place.ok) return place;
   const changes = Object.entries(wanted.value).filter(([key, value]) => (current[key] ?? null) !== value);
-  const result = { contactId: RemoteId.parse(contactId.value), ...entry('companyId', companyId.value) };
+  const result = { contactId: RemoteId.parse(contactId.value), ...entry('organizationId', organizationId.value) };
   return { ok: true, value: { result, changes: Object.fromEntries(changes), place: place.value } };
 }
 

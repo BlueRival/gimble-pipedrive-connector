@@ -8,11 +8,11 @@ import type { VendorNote } from '../vendor/note.js';
 import { bodySent, entry, filled, idPart, invalid, joinParts, type Part, remoteIdOf } from './record.js';
 import { v1Instant } from './time.js';
 
-/** The contact, company, deal and lead of a note. */
+/** The contact, organization, deal and lead of a note. */
 function linksOf(note: VendorNote): readonly RecordRef[] {
   const refs: readonly (readonly [RecordRef['objectType'], string | undefined])[] = [
     ['contact', remoteIdOf(note.person_id)],
-    ['company', remoteIdOf(note.org_id)],
+    ['organization', remoteIdOf(note.org_id)],
     ['deal', remoteIdOf(note.deal_id)],
     ['lead', filled(note.lead_id)],
   ];
@@ -31,17 +31,17 @@ export function noteOf(note: VendorNote): Note {
   };
 }
 
-const linkKeys = { contact: 'person_id', company: 'org_id', deal: 'deal_id' } as const;
+const linkKeys = { contact: 'person_id', organization: 'org_id', deal: 'deal_id' } as const;
 
 /** The link fields to send. Core keeps the links to at most one of each kind and to the kinds a note takes. */
 function linksSent(links: readonly RecordRef[] | undefined): readonly Part[] {
   if (links?.length === 0) return [invalid('links', 'A note needs at least one link.')];
   return (links ?? []).map(({ objectType, id }, index): Part => {
     if (objectType === 'lead') return { ok: true, value: { lead_id: id } };
-    if (objectType === 'contact' || objectType === 'company' || objectType === 'deal') {
+    if (objectType === 'contact' || objectType === 'organization' || objectType === 'deal') {
       return idPart(`links.${String(index)}`, linkKeys[objectType], id);
     }
-    return invalid(`links.${String(index)}`, 'A note links only to a contact, a company, a deal or a lead.');
+    return invalid(`links.${String(index)}`, 'A note links only to a contact, an organization, a deal or a lead.');
   });
 }
 

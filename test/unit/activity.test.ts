@@ -31,7 +31,7 @@ const context = (bodies: readonly object[]) => {
 };
 const base = 'https://api.pipedrive.com/api/v2/activities';
 const id = RemoteId.parse('5');
-const links = [{ objectType: 'company', id: RemoteId.parse('3') }] as const;
+const links = [{ objectType: 'organization', id: RemoteId.parse('3') }] as const;
 
 describe('activities: listing', () => {
   it('lists every activity with its attendees and keeps only those of its own kind', async () => {

@@ -5,18 +5,18 @@ import { describe, expect, it } from 'vitest';
 import { meetings } from '../../src/activity.js';
 import { v1, v2 } from '../../src/api.js';
 import { classify } from '../../src/classify.js';
-import { companies } from '../../src/company.js';
+import { organizations } from '../../src/organization.js';
 import { contacts } from '../../src/contact.js';
 import { dealFeatures, deals } from '../../src/deal.js';
 import { Pipedrive } from '../../src/index.js';
 import { callSent } from '../../src/map/call.js';
-import { companyOf, organizationSent } from '../../src/map/company.js';
+import { organizationOf, organizationSent } from '../../src/map/organization.js';
 import { dealSent } from '../../src/map/deal.js';
 import { definitionOf } from '../../src/map/fields.js';
 import { readValue } from '../../src/map/values.js';
 import { narrow } from '../../src/narrow.js';
 import { FieldPage } from '../../src/vendor/field.js';
-import { Organization } from '../../src/vendor/organization.js';
+import { VendorOrganization } from '../../src/vendor/organization.js';
 import { callContext, fakeHttp } from './http.js';
 
 const id = RemoteId.parse('5');
@@ -24,13 +24,13 @@ const one = (data: object) => ({ success: true, data });
 const page = (data: readonly object[]) => ({ success: true, data, additional_data: { next_cursor: null } });
 
 describe('addresses', () => {
-  it('uses /v1 on the shared host, which has no leads under /api/v1, and /api/v1 on the host of a company', () => {
+  it('uses /v1 on the shared host, which has no leads under /api/v1, and /api/v1 on the host of a customer', () => {
     const token = Credentials.parse({ kind: 'api_key', apiKey: 'k', attributes: {} });
     const own = { apiDomain: 'https://example-co.pipedrive.com' };
-    const company = Credentials.parse({ kind: 'oauth', accessToken: 'a', attributes: own });
+    const organization = Credentials.parse({ kind: 'oauth', accessToken: 'a', attributes: own });
     expect(v1(token, 'leads')).toBe('https://api.pipedrive.com/v1/leads');
     expect(v2(token, 'deals')).toBe('https://api.pipedrive.com/api/v2/deals');
-    expect(v1(company, 'leads')).toBe('https://example-co.pipedrive.com/api/v1/leads');
+    expect(v1(organization, 'leads')).toBe('https://example-co.pipedrive.com/api/v1/leads');
   });
 });
 
@@ -61,7 +61,7 @@ describe('field definitions', () => {
 
 describe('deleted records', () => {
   it.each([
-    ['company', companies, { id: 5, name: 'A' }],
+    ['organization', organizations, { id: 5, name: 'A' }],
     ['contact', contacts, { id: 5, name: 'A' }],
     ['deal', deals, { id: 5, title: 'A', pipeline_id: 1, stage_id: 1, status: 'open' }],
   ])('gives not_found for a deleted %s, which Pipedrive still returns for 30 days', async (_, handler, record) => {
@@ -158,18 +158,18 @@ describe('the lost reason of a deal', () => {
 describe('emptying fields', () => {
   const view = { definitions: [], settings: TenantSettings.parse({}) };
 
-  it('sends each deal and company field the empty value Pipedrive takes for it', () => {
-    const deal = dealSent({}, view, ['closeDate', 'lostReason', 'companyId', 'contactIds', 'probability']);
+  it('sends each deal and organization field the empty value Pipedrive takes for it', () => {
+    const deal = dealSent({}, view, ['closeDate', 'lostReason', 'organizationId', 'contactIds', 'probability']);
     const empty = { expected_close_date: '', lost_reason: '', org_id: null, person_id: null, probability: null };
     expect(deal).toEqual({ ok: true, value: empty });
-    const company = organizationSent({}, view, ['website', 'industry', 'addresses']);
-    expect(company).toEqual({ ok: true, value: { website: '', industry: 0, address: {} } });
+    const organization = organizationSent({}, view, ['website', 'industry', 'addresses']);
+    expect(organization).toEqual({ ok: true, value: { website: '', industry: 0, address: {} } });
   });
 
   it('reads the emptied fields as absent', () => {
-    const company = companyOf(Organization.parse({ id: 5, name: 'A', website: '', industry: 0 }), view);
-    expect(company).not.toHaveProperty('industry');
-    expect(company).not.toHaveProperty('website');
+    const organization = organizationOf(VendorOrganization.parse({ id: 5, name: 'A', website: '', industry: 0 }), view);
+    expect(organization).not.toHaveProperty('industry');
+    expect(organization).not.toHaveProperty('website');
   });
 });
 
